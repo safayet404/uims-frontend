@@ -132,6 +132,7 @@ const navGroups = computed(() => [
       { label: 'My Classes', to: '/teach/courses', icon: 'i-heroicons-academic-cap', roles: ['faculty'], only: ['university'] },
       { label: 'Teaching Routine', to: '/teach/routine', icon: 'i-heroicons-calendar-days', roles: ['faculty'], only: ['university'] },
       { label: `My ${terms.value.groups}`, to: '/my-groups', icon: 'i-heroicons-squares-2x2', roles: ['faculty'], only: ['school', 'coaching'] },
+      { label: 'My Routine', to: '/teaching-routine', icon: 'i-heroicons-calendar-days', roles: ['faculty'], only: ['school'] },
     ]
   },
   {
@@ -140,6 +141,7 @@ const navGroups = computed(() => [
       { label: 'Students', to: '/students', icon: 'i-heroicons-user-group', permission: 'students.read' },
       { label: terms.value.teachers, to: '/faculty', icon: 'i-heroicons-briefcase', permission: 'faculty.read' },
       { label: 'Classes & Sections', to: '/classes', icon: 'i-heroicons-squares-2x2', permission: 'classes.read', only: ['school'] },
+      { label: 'Class Routine', to: '/routines', icon: 'i-heroicons-calendar-days', permission: 'classes.manage', only: ['school'] },
       { label: 'Promotion', to: '/promotions', icon: 'i-heroicons-arrow-trending-up', permission: 'classes.manage', only: ['school'] },
       { label: 'Batches', to: '/batches', icon: 'i-heroicons-rectangle-group', permission: 'classes.read', only: ['coaching'] },
       { label: 'Subjects', to: '/subjects', icon: 'i-heroicons-book-open', permission: 'classes.read', only: ['school', 'coaching'] },

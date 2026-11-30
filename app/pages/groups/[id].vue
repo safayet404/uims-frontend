@@ -108,6 +108,69 @@
       </div>
     </template>
 
+    <!-- Routine -->
+    <div v-if="group && tab === 'routine'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
+        <p class="text-sm text-gray-500">{{ editingRoutine ? 'Click a period to set its subject, teacher and room.' : 'Weekly class routine' }}</p>
+        <div class="flex gap-2">
+          <template v-if="editingRoutine">
+            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="editingRoutine = false">Cancel</button>
+            <button type="button" :disabled="savingRoutine" class="px-3 py-1.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 disabled:opacity-50" @click="saveRoutine">
+              {{ savingRoutine ? 'Saving…' : 'Save routine' }}
+            </button>
+          </template>
+          <template v-else-if="routine">
+            <button v-if="routine.slots.length" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="printGroup(routine)">
+              <UIcon name="i-heroicons-printer" class="w-4 h-4" /> Print
+            </button>
+            <button v-if="canManage && routine.periods.some(p => !p.is_break)" type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500" @click="startEditRoutine">Edit routine</button>
+          </template>
+        </div>
+      </div>
+      <TableSkeleton v-if="!routine" :rows="6" :cols="6" />
+      <RoutineGrid v-else :days="routine.days" :periods="routine.periods" :slots="editingRoutine ? routineDraft : routine.slots"
+        :editable="editingRoutine" :shift="group.shift" @edit="openCell" />
+    </div>
+
+    <!-- One routine cell -->
+    <Teleport to="body">
+      <div v-if="cellEdit" class="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/50" @click.self="cellEdit = null">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm" role="dialog" aria-modal="true">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-900">{{ cap(cellEdit.day) }} · {{ cellEdit.period.name }}</h3>
+            <p class="text-xs text-gray-500">{{ cellEdit.period.start_time }}–{{ cellEdit.period.end_time }}</p>
+          </div>
+          <div class="p-5 space-y-3">
+            <label class="block text-sm">
+              <span class="block text-gray-600 mb-1">Subject</span>
+              <select v-model="cellEdit.subject_id" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" @change="cellSubjectChanged">
+                <option :value="null">— None —</option>
+                <option v-for="s in routine.subjects" :key="s.id" :value="s.id">{{ s.name }}</option>
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span class="block text-gray-600 mb-1">Teacher</span>
+              <select v-model="cellEdit.faculty_profile_id" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm">
+                <option :value="null">— None —</option>
+                <option v-for="t in teachers" :key="t.id" :value="t.id">{{ t.name }}</option>
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span class="block text-gray-600 mb-1">Room (optional)</span>
+              <input v-model="cellEdit.room" maxlength="30" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" placeholder="e.g. 204">
+            </label>
+          </div>
+          <div class="flex justify-between gap-2 px-5 py-4 border-t border-gray-100">
+            <button type="button" class="text-sm font-medium text-red-600 hover:underline" @click="applyCell(true)">Clear</button>
+            <div class="flex gap-2">
+              <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="cellEdit = null">Cancel</button>
+              <button type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500" @click="applyCell(false)">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
     <!-- Take attendance -->
     <div v-if="group && tab === 'attendance' && canTake" class="bg-white rounded-xl border border-gray-200">
       <div class="flex flex-wrap items-end gap-4 p-5 border-b border-gray-100">
@@ -256,12 +319,14 @@ const api = useApi()
 const toast = useToast()
 const { can } = usePermission()
 const canManage = computed(() => can('classes.manage'))
+const { isSchool } = useInstitution()
 
 const group = ref(null)
-const tab = ref(['students', 'subjects', 'attendance', 'report', 'fees'].includes(route.query.tab) ? route.query.tab : 'students')
+const tab = ref(['students', 'subjects', 'routine', 'attendance', 'report', 'fees'].includes(route.query.tab) ? route.query.tab : 'students')
 const tabs = computed(() => [
   { key: 'students', label: 'Students' },
   { key: 'subjects', label: 'Subjects & teachers' },
+  ...(isSchool.value ? [{ key: 'routine', label: 'Routine' }] : []),
   ...(canTake.value ? [{ key: 'attendance', label: 'Take attendance' }] : []),
   { key: 'report', label: 'Monthly report' },
   ...(can('fees.read') ? [{ key: 'fees', label: 'Fees' }] : []),
@@ -359,6 +424,60 @@ const remove = async () => {
   } catch { /* useApi already shows the error */ }
 }
 
+// ── Routine ─────────────────────────────────────────────────
+const { printGroup } = useRoutinePrint()
+const routine = ref(null)
+const routineDraft = ref([])
+const editingRoutine = ref(false)
+const savingRoutine = ref(false)
+const cellEdit = ref(null)
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
+
+const loadRoutine = async () => {
+  try { routine.value = (await api.get(`/student-groups/${route.params.id}/routine`)).data } catch { /* useApi already shows the error */ }
+}
+const startEditRoutine = () => {
+  routineDraft.value = routine.value.slots.map(s => ({ ...s }))
+  editingRoutine.value = true
+}
+const openCell = ({ day, period }) => {
+  const s = routineDraft.value.find(x => x.day === day && x.class_period_id === period.id)
+  cellEdit.value = { day, period, subject_id: s?.subject?.id ?? null, faculty_profile_id: s?.teacher?.id ?? null, room: s?.room || '' }
+}
+// The subject's usual teacher is filled in when a subject is picked
+const cellSubjectChanged = () => {
+  const subject = routine.value.subjects.find(x => x.id === cellEdit.value.subject_id)
+  if (subject?.teacher) cellEdit.value.faculty_profile_id = subject.teacher.id
+}
+const applyCell = (clear) => {
+  const c = cellEdit.value
+  routineDraft.value = routineDraft.value.filter(x => !(x.day === c.day && x.class_period_id === c.period.id))
+  if (!clear && (c.subject_id || c.faculty_profile_id || c.room.trim())) {
+    const subject = routine.value.subjects.find(x => x.id === c.subject_id)
+    const teacher = teachers.value.find(t => t.id === c.faculty_profile_id)
+    routineDraft.value.push({
+      day: c.day, class_period_id: c.period.id, room: c.room.trim() || null,
+      subject: subject ? { id: subject.id, name: subject.name } : null,
+      teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+    })
+  }
+  cellEdit.value = null
+}
+const saveRoutine = async () => {
+  savingRoutine.value = true
+  try {
+    const res = await api.put(`/student-groups/${group.value.id}/routine`, {
+      slots: routineDraft.value.map(s => ({ day: s.day, class_period_id: s.class_period_id, subject_id: s.subject?.id ?? null, faculty_profile_id: s.teacher?.id ?? null, room: s.room })),
+    })
+    toast.add({ title: res.message, color: 'success' })
+    editingRoutine.value = false
+    await loadRoutine()
+  } catch { /* useApi already shows the clash or error */ } finally {
+    savingRoutine.value = false
+  }
+}
+watch(tab, (t) => { if (t === 'routine' && !routine.value) loadRoutine() })
+
 // ── Attendance ──────────────────────────────────────────────
 const { attendanceTone } = useAcademicFormat()
 const todayIso = new Date().toISOString().slice(0, 10)
@@ -436,6 +555,7 @@ onMounted(async () => {
   if (!group.value) return
   await loadSheet()
   if (tab.value === 'report') loadReport()
+  if (tab.value === 'routine') loadRoutine()
   const subjectFilter = group.value.kind === 'section' ? { class_level_id: group.value.class_level?.id, stream: group.value.stream || undefined } : {}
   const requests = [api.get('/subjects', subjectFilter).then((r) => { allSubjects.value = r.data })]
   if (canManage.value) {

@@ -35,6 +35,15 @@
           <p class="text-sm text-gray-600">{{ s.teacher || 'Teacher not assigned' }}</p>
         </li>
       </ul>
+      <template v-if="routineOf(g.id)?.slots.length">
+        <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-gray-100 bg-gray-50/60">
+          <h4 class="text-sm font-semibold text-gray-900">Class routine</h4>
+          <button type="button" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline" @click="printGroup(routineOf(g.id))">
+            <UIcon name="i-heroicons-printer" class="w-4 h-4" /> Print
+          </button>
+        </div>
+        <RoutineGrid :days="routineOf(g.id).days" :periods="routineOf(g.id).periods" :slots="routineOf(g.id).slots" />
+      </template>
     </div>
   </div>
 </template>
@@ -51,7 +60,13 @@ useUiStore().setPageTitle(isCoaching.value ? 'My Batches' : 'My Class')
 
 const groups = ref(null)
 
+// Weekly routines (schools fill these in; coaching batches use the schedule note)
+const { printGroup } = useRoutinePrint()
+const routines = ref([])
+const routineOf = id => routines.value.find(r => r.group.id === id)
+
 onMounted(async () => {
   try { groups.value = (await api.get('/me/student/class')).data } catch { groups.value = [] }
+  try { routines.value = (await api.get('/me/student/routine')).data } catch { routines.value = [] }
 })
 </script>
