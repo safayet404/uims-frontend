@@ -89,11 +89,12 @@
             Welcome back to
             <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">UniCore</span>
           </h2>
-          <p class="mt-2 text-gray-500">Sign in with your university account.</p>
+          <p class="mt-2 text-gray-500">Sign in with your {{ isUniversity ? 'university' : isCoaching ? 'coaching centre' : 'school' }} account.</p>
 
           <UForm :schema="schema" :state="form" :validate-on="['input', 'change']" class="mt-8 space-y-5" @submit="handleLogin">
-            <UFormField label="Email" name="email" :ui="fieldUi">
-              <UInput v-model="form.email" type="email" placeholder="you@unicore.edu" icon="i-heroicons-envelope"
+            <!-- Staff sign in with email; students may also use their student ID -->
+            <UFormField label="Email or student ID" name="email" :ui="fieldUi">
+              <UInput v-model="form.email" type="text" placeholder="you@unicore.edu or 260001" icon="i-heroicons-user"
                 size="xl" autocomplete="username" class="w-full" :ui="inputUi" />
             </UFormField>
 
@@ -164,6 +165,7 @@ definePageMeta({
 useHead({ title: 'Login — UniCore' })
 
 const auth = useAuthStore()
+const { isUniversity, isCoaching } = useInstitution()
 const router = useRouter()
 const toast = useToast()
 
@@ -175,7 +177,7 @@ const form = reactive({
 })
 
 const schema = z.object({
-  email: z.string().email('Invalid email'),
+  email: z.string().trim().min(1, 'Enter your email or student ID'),
   password: z.string().min(1, 'Password is required'),
 })
 

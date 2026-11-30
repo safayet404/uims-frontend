@@ -33,7 +33,12 @@
       <div v-if="tab === 'students'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
           <p class="text-sm text-gray-500">Sorted by roll number</p>
-          <button v-if="canManage" type="button" class="text-sm font-medium text-emerald-700 hover:underline" @click="openAdd">+ Add students</button>
+          <div v-if="canManage" class="flex items-center gap-4">
+            <button v-if="can('students.create')" type="button" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline" @click="importOpen = true">
+              <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" /> Import from Excel
+            </button>
+            <button type="button" class="text-sm font-medium text-emerald-700 hover:underline" @click="openAdd">+ Add students</button>
+          </div>
         </div>
         <p v-if="!activeMembers.length" class="p-12 text-center text-gray-500">No students yet.</p>
         <div v-else class="overflow-x-auto">
@@ -234,6 +239,7 @@
       </div>
     </Teleport>
 
+    <StudentImportModal v-if="group && canManage" v-model:open="importOpen" :group="group" @imported="load" />
     <GroupFormModal v-if="group" v-model:open="editOpen" :kind="group.kind" :group="group" :levels="levels" :teachers="teachers" @saved="load" />
   </div>
 </template>
@@ -263,6 +269,7 @@ const tabs = computed(() => [
 const teachers = ref([])
 const levels = ref([])
 const editOpen = ref(false)
+const importOpen = ref(false)
 
 const backLink = computed(() => group.value?.kind === 'batch' ? '/batches' : '/classes')
 const activeMembers = computed(() => (group.value?.members || []).filter(m => m.status === 'active'))

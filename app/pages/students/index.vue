@@ -103,7 +103,7 @@
                                     class="w-9 h-9 rounded-full object-cover shrink-0" />
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold text-gray-900 truncate">{{ s.name }}</p>
-                                    <p class="text-xs text-gray-400 truncate">{{ s.email }}</p>
+                                    <p class="text-xs text-gray-400 truncate">{{ s.email || s.student_id }}</p>
                                 </div>
                             </div>
                         </td>
@@ -202,9 +202,9 @@
                                     <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-gray-600 mb-1">Email *</label>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Email{{ isUniversity ? ' *' : '' }}</label>
                                     <input v-model="form.email" type="text" inputmode="email"
-                                        autocomplete="new-password" placeholder="student@unicore.edu"
+                                        autocomplete="new-password" :placeholder="isUniversity ? 'student@unicore.edu' : 'Optional — they sign in with the student ID'"
                                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                                     <p v-if="errors.email" class="text-red-500 text-xs mt-1">{{ errors.email }}</p>
                                 </div>
@@ -377,7 +377,7 @@
                                 <h4 class="text-lg font-bold text-gray-900">{{ viewingStudent.name }}</h4>
                                 <p class="text-sm text-gray-500">{{ viewingStudent.email }}</p>
                                 <div v-if="canEmail" class="flex flex-wrap gap-2 mt-2">
-                                    <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+                                    <button v-if="viewingStudent.email" type="button" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
                                         @click="emailTo({ email: viewingStudent.email, name: viewingStudent.name, type: 'user', user_id: viewingStudent.user_id, label: 'Student' })">
                                         <UIcon name="i-heroicons-envelope" class="w-3.5 h-3.5" /> Email student
                                     </button>
@@ -688,7 +688,7 @@ const openEdit = (s) => {
 const handleSubmit = async () => {
     errors.value = {}
     if (!form.name) { errors.value.name = 'Required'; return }
-    if (!form.email) { errors.value.email = 'Required'; return }
+    if (!form.email && isUniversity.value) { errors.value.email = 'Required'; return }
     if (!form.student_id) { errors.value.student_id = 'Required'; return }
     // Departments and programs only exist at universities
     if (isUniversity.value) {
