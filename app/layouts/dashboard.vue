@@ -140,6 +140,7 @@ const navGroups = computed(() => [
       { label: 'Students', to: '/students', icon: 'i-heroicons-user-group', permission: 'students.read' },
       { label: terms.value.teachers, to: '/faculty', icon: 'i-heroicons-briefcase', permission: 'faculty.read' },
       { label: 'Classes & Sections', to: '/classes', icon: 'i-heroicons-squares-2x2', permission: 'classes.read', only: ['school'] },
+      { label: 'Promotion', to: '/promotions', icon: 'i-heroicons-arrow-trending-up', permission: 'classes.manage', only: ['school'] },
       { label: 'Batches', to: '/batches', icon: 'i-heroicons-rectangle-group', permission: 'classes.read', only: ['coaching'] },
       { label: 'Subjects', to: '/subjects', icon: 'i-heroicons-book-open', permission: 'classes.read', only: ['school', 'coaching'] },
       { label: isCoaching.value ? 'Tests & Results' : 'Exams & Results', to: '/term-exams', icon: 'i-heroicons-document-chart-bar', permission: 'grades.read', exceptRoles: ['student'], only: ['school', 'coaching'] },

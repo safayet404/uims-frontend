@@ -9,9 +9,14 @@
           </select>
         </p>
       </div>
-      <button v-if="canManage" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500" @click="openCreate()">
-        <UIcon name="i-heroicons-plus" class="w-4 h-4" /> New section
-      </button>
+      <div v-if="canManage" class="flex gap-2">
+        <NuxtLink to="/promotions" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <UIcon name="i-heroicons-arrow-trending-up" class="w-4 h-4" /> Year-end promotion
+        </NuxtLink>
+        <button type="button" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500" @click="openCreate()">
+          <UIcon name="i-heroicons-plus" class="w-4 h-4" /> New section
+        </button>
+      </div>
     </div>
 
     <div v-if="!levels" class="space-y-4">
