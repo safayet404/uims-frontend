@@ -110,7 +110,13 @@ The app will be available at `http://localhost:3000`
 ```env
 # Required — your backend API URL
 NUXT_PUBLIC_API_BASE=http://localhost:8000/api
+# Optional — the institution code the sign-in page starts with when the browser
+# has none yet (not needed when the backend has a single institution).
+# Links can name one too: /login?institution=green-valley
+NUXT_PUBLIC_INSTITUTION=
 ```
+
+A platform admin signs in without an institution code and manages every institution at `/platform`.
 
 For production (Vercel):
 ```env

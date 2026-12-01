@@ -18,5 +18,5 @@
 const { t } = useLang()
 definePageMeta({ layout: 'blank' })
 const auth = useAuthStore()
-useHead({ title: t('Unauthorized — UniCore') })
+useHead({ title: t('Unauthorized') + ' — Shikkhaloy' })
 </script>

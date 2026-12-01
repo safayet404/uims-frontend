@@ -1,3 +1,5 @@
+import { readInstitutionCode } from '~/composables/useInstitution'
+
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   const router = useRouter()
@@ -18,6 +20,14 @@ export default defineNuxtPlugin(() => {
       }
       if (options.headers instanceof Headers) options.headers.set('Accept-Language', locale.value)
       else options.headers = { ...options.headers, 'Accept-Language': locale.value }
+
+      // Sign-in pages name the institution; signed-in requests use the user's own
+      const code = readInstitutionCode()
+      const hasCode = options.headers instanceof Headers ? options.headers.has('X-Institution') : 'X-Institution' in options.headers
+      if (code && !hasCode) {
+        if (options.headers instanceof Headers) options.headers.set('X-Institution', code)
+        else options.headers = { ...options.headers, 'X-Institution': code }
+      }
     },
 
     onResponseError({ response }) {
@@ -25,6 +35,11 @@ export default defineNuxtPlugin(() => {
         localStorage.removeItem('unicore_token')
         localStorage.removeItem('unicore_user')
         router.push('/login')
+      }
+      if (response.status === 403 && response._data?.code === 'institution_suspended') {
+        useAuthStore().clearAuth()
+        router.push('/login?suspended=1')
+        return
       }
       if (response.status === 403 && response._data?.code === 'password_change_required') {
         router.push('/change-password')

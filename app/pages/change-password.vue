@@ -40,7 +40,7 @@
 import { useAuthStore } from '~/stores/auth'
 
 definePageMeta({ layout: 'blank', middleware: 'auth' })
-useHead({ title: 'Change password — UniCore' })
+useHead({ title: 'Change password — Shikkhaloy' })
 
 const auth = useAuthStore()
 const router = useRouter()

@@ -3,7 +3,7 @@
     <div v-if="credentials" class="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/50">
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="credentials-title">
         <div class="px-6 py-4 border-b border-gray-100">
-          <h3 id="credentials-title" class="text-lg font-semibold text-green-700">{{ $t('Account created') }}</h3>
+          <h3 id="credentials-title" class="text-lg font-semibold text-green-700">{{ $t(title) }}</h3>
           <p class="text-sm text-gray-500 mt-1">{{ credentials.name }}</p>
         </div>
         <div class="p-6 space-y-3">
@@ -36,6 +36,7 @@
 // Login details of a newly created account; the temporary password is never shown again
 const props = defineProps({
   credentials: { type: Object, default: null },
+  title: { type: String, default: 'Account created' },
 })
 const emit = defineEmits(['close'])
 const toast = useToast()
@@ -45,6 +46,8 @@ const rows = computed(() => {
   const c = props.credentials
   if (!c) return []
   return [
+    ...(c.institution ? [{ label: 'Institution code', value: c.institution }] : []),
+    ...(c.link ? [{ label: 'Sign-in link', value: c.link }] : []),
     { label: 'Login', value: c.login },
     ...(c.email && c.email !== c.login ? [{ label: 'Email', value: c.email }] : []),
     ...(c.temporary_password ? [{ label: 'Temporary password', value: c.temporary_password }] : []),

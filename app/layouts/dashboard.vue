@@ -7,7 +7,10 @@
         <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shrink-0">
           <UIcon name="i-heroicons-academic-cap" class="text-white w-5 h-5" />
         </div>
-        <span v-if="!ui.sidebarCollapsed" class="font-bold text-gray-900 text-lg">UniCore</span>
+        <div v-if="!ui.sidebarCollapsed" class="min-w-0">
+          <p class="font-bold text-gray-900 leading-tight truncate" :title="institutionName">{{ institutionName }}</p>
+          <p v-if="institutionName !== platformName" class="text-[11px] text-gray-400 leading-tight">{{ platformName }}</p>
+        </div>
         <button class="ml-auto text-gray-400 hover:text-gray-600 hidden lg:block" @click="ui.toggleCollapse()">
           <UIcon :name="ui.sidebarCollapsed ? 'i-heroicons-chevron-right' : 'i-heroicons-chevron-left'"
             class="w-4 h-4" />
@@ -33,7 +36,7 @@
           <UAvatar :src="auth.user?.avatar_url" :alt="auth.user?.name" size="sm" />
           <div v-if="!ui.sidebarCollapsed" class="flex-1 min-w-0">
             <p class="text-sm font-semibold text-gray-900 truncate">{{ auth.user?.name }}</p>
-            <p class="text-xs text-gray-400 capitalize">{{ $t(auth.roles[0] || '') }}</p>
+            <p class="text-xs text-gray-400 capitalize">{{ auth.isPlatformAdmin ? $t('Platform admin') : $t(auth.roles[0] || '') }}</p>
           </div>
           <UButton v-if="!ui.sidebarCollapsed" icon="i-heroicons-arrow-right-on-rectangle" size="xs" color="gray"
             variant="ghost" @click="handleLogout" />
@@ -55,7 +58,7 @@
             :title="isBn ? 'Switch to English' : 'বাংলায় দেখুন'" @click="toggleLang">
             {{ isBn ? 'English' : 'বাংলা' }}
           </button>
-          <NotificationBell />
+          <NotificationBell v-if="!auth.isPlatformAdmin" />
           <div class="flex items-center gap-2 cursor-pointer" @click="router.push('/profile')">
             <UAvatar :src="auth.user?.avatar_url" :alt="auth.user?.name" size="sm" />
             <span class="text-sm font-medium text-gray-700 hidden sm:block">{{ auth.user?.name?.replace(/^(Dr|Prof)\.?\s+/i, '').split(' ')[0] }}</span>
@@ -92,11 +95,14 @@ const toast = useToast()
 
 const isActive = (path) => route.path.startsWith(path)
 
-const { type: institutionType, isCoaching, terms } = useInstitution()
+const { type: institutionType, isCoaching, terms, name: institutionName, platformName } = useInstitution()
 const { t, isBn, toggle: toggleLang } = useLang()
 
 const canSee = (item) => {
   if (!auth.isAuthenticated) return false
+  // The platform admin sees only the platform pages, and only they do
+  if (auth.isPlatformAdmin !== !!item.platform) return false
+  if (item.platform) return true
   // Items that only make sense for some kinds of institution
   if (item.only && !item.only.includes(institutionType.value)) return false
   if (item.exceptRoles && auth.hasRole(item.exceptRoles)) return false
@@ -116,6 +122,7 @@ const navGroups = computed(() => [
   {
     label: '',
     items: [
+      { label: t('Institutions'), to: '/platform', icon: 'i-heroicons-building-office-2', platform: true },
       { label: t('Dashboard'), to: '/dashboard', icon: 'i-heroicons-home', permission: 'dashboard.read' },
     ]
   },

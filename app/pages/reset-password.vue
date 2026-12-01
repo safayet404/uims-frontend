@@ -42,7 +42,7 @@
 
 <script setup>
 definePageMeta({ layout: 'blank', middleware: 'guest' })
-useHead({ title: 'Reset password — UniCore' })
+useHead({ title: 'Reset password — Shikkhaloy' })
 
 const route = useRoute()
 const { $api } = useNuxtApp()
@@ -65,7 +65,7 @@ const submit = async () => {
   try {
     const res = await $api('/auth/reset-password', {
       method: 'POST',
-      body: { token: token.value, email: email.value, password: password.value, password_confirmation: confirmation.value },
+      body: { token: token.value, email: email.value, password: password.value, password_confirmation: confirmation.value, institution: route.query.institution || '' },
     })
     done.value = res.message
   } catch (err) {

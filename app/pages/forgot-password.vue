@@ -6,7 +6,15 @@
       <p class="text-sm text-gray-500">{{ $t('The link expires in 60 minutes. Check your spam folder if it does not arrive within a few minutes.') }}</p>
     </div>
 
+    <p v-else-if="!config.institution" class="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      {{ $t('First enter your institution code on the sign-in page.') }}
+    </p>
+
     <form v-else class="mt-8 space-y-4" @submit.prevent="submit">
+      <p class="flex items-center gap-2 text-sm text-gray-600">
+        <UIcon name="i-heroicons-building-office-2" class="w-4 h-4 text-emerald-700" />
+        {{ config.institution.name }}
+      </p>
       <label class="block text-sm">
         <span class="text-gray-700 font-medium">{{ $t('Email') }}</span>
         <input v-model="email" type="email" autocomplete="email" required placeholder="you@unicore.edu"
@@ -25,10 +33,11 @@
 
 <script setup>
 definePageMeta({ layout: 'blank', middleware: 'guest' })
-useHead({ title: 'Forgot password — UniCore' })
+useHead({ title: 'Forgot password — Shikkhaloy' })
 
 const { $api } = useNuxtApp()
 const { t } = useLang()
+const { config } = useInstitution()
 const email = ref('')
 const sending = ref(false)
 const sent = ref('')

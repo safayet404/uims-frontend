@@ -12,6 +12,16 @@ export default defineNuxtRouteMiddleware((to) => {
     return navigateTo('/change-password')
   }
 
+  // The platform admin only has the platform pages (and their own profile);
+  // everyone else never sees them
+  const ownPages = ['/profile', '/change-password']
+  if (auth.isPlatformAdmin && !to.path.startsWith('/platform') && !ownPages.includes(to.path)) {
+    return navigateTo('/platform')
+  }
+  if (to.meta.platform && !auth.isPlatformAdmin) {
+    return navigateTo('/unauthorized')
+  }
+
   // Check required role if defined in page meta
   if (to.meta.roles) {
     const allowed = Array.isArray(to.meta.roles) ? to.meta.roles : [to.meta.roles]

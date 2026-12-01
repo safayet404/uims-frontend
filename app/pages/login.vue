@@ -13,7 +13,7 @@
           <div class="w-11 h-11 rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur flex items-center justify-center">
             <UIcon name="i-heroicons-academic-cap" class="w-6 h-6" />
           </div>
-          <span class="text-xl font-bold tracking-tight">UniCore</span>
+          <span class="text-xl font-bold tracking-tight">{{ platformName }}</span>
         </div>
 
         <div class="max-w-lg">
@@ -78,7 +78,7 @@
             <UIcon name="i-heroicons-academic-cap" class="w-6 h-6 text-white" />
           </div>
           <div>
-            <p class="font-bold text-gray-900 leading-tight">UniCore</p>
+            <p class="font-bold text-gray-900 leading-tight">{{ platformName }}</p>
             <p class="text-xs text-gray-500">{{ $t(isUniversity ? 'University Management System' : isCoaching ? 'Coaching Management System' : 'School Management System') }}</p>
           </div>
         </div>
@@ -91,9 +91,32 @@
 
           <h2 class="mt-5 text-3xl font-bold text-gray-900 tracking-tight">
             {{ $t('Welcome back to') }}
-            <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">UniCore</span>
+            <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{{ name }}</span>
           </h2>
-          <p class="mt-2 text-gray-500">{{ $t(isUniversity ? 'Sign in with your university account.' : isCoaching ? 'Sign in with your coaching centre account.' : 'Sign in with your school account.') }}</p>
+          <p class="mt-2 text-gray-500">{{ config.institution ? $t(isUniversity ? 'Sign in with your university account.' : isCoaching ? 'Sign in with your coaching centre account.' : 'Sign in with your school account.') : $t('Enter the code of your school, college or coaching centre, then sign in.') }}</p>
+
+          <p v-if="route.query.suspended || (config.suspended && !editingCode)" class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $t('This institution\'s account is suspended. Please contact the platform team.') }}
+          </p>
+
+          <!-- Which institution: its code, shown or typed -->
+          <div v-if="config.institution && !editingCode" class="mt-6 flex items-center gap-3 rounded-xl bg-emerald-50/70 px-4 py-3 ring-1 ring-emerald-100">
+            <UIcon name="i-heroicons-building-office-2" class="w-5 h-5 shrink-0 text-emerald-700" />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-gray-900 truncate">{{ config.institution.name }}</p>
+              <p class="text-xs text-gray-500">{{ $t('Institution code') }}: <span class="font-mono">{{ config.institution.slug }}</span></p>
+            </div>
+            <button type="button" class="text-xs font-medium text-emerald-700 hover:underline shrink-0" @click="startEditingCode">{{ $t('Change') }}</button>
+          </div>
+          <form v-else class="mt-6" @submit.prevent="checkCode">
+            <UFormField :label="$t('Institution code')" :hint="$t('e.g. green-valley')" :error="codeError || undefined" :ui="fieldUi">
+              <div class="flex gap-2">
+                <UInput v-model="codeInput" :placeholder="$t('Given by your institution')" icon="i-heroicons-building-office-2"
+                  size="xl" autocomplete="organization" autocapitalize="none" class="flex-1" :ui="inputUi" />
+                <UButton type="submit" size="xl" color="neutral" variant="soft" :loading="checkingCode" class="rounded-xl">{{ $t('Continue') }}</UButton>
+              </div>
+            </UFormField>
+          </form>
 
           <UForm :schema="schema" :state="form" :validate-on="['input', 'change']" class="mt-8 space-y-5" @submit="handleLogin">
             <!-- Staff sign in with email; students may also use their student ID -->
@@ -166,10 +189,11 @@ definePageMeta({
   middleware: 'guest',
 })
 
-useHead({ title: 'Login — UniCore' })
+useHead({ title: 'Login — Shikkhaloy' })
 
 const auth = useAuthStore()
-const { isUniversity, isCoaching } = useInstitution()
+const { config, code, isUniversity, isCoaching, name, platformName, setCode, load } = useInstitution()
+const route = useRoute()
 const { t, isBn, toggle: toggleLang } = useLang()
 const router = useRouter()
 const toast = useToast()
@@ -236,9 +260,38 @@ onMounted(() => {
 })
 onBeforeUnmount(() => clearInterval(journeyTimer))
 
+// Institution code: checked with the API before signing in
+const editingCode = ref(false)
+const codeInput = ref(code.value)
+const codeError = ref('')
+const checkingCode = ref(false)
+const startEditingCode = () => {
+  codeInput.value = code.value
+  codeError.value = ''
+  editingCode.value = true
+}
+const checkCode = async () => {
+  const value = codeInput.value.trim().toLowerCase()
+  if (!value) {
+    codeError.value = t('Enter your institution code')
+    return
+  }
+  checkingCode.value = true
+  setCode(value)
+  const result = await load()
+  checkingCode.value = false
+  if (result.institution) {
+    codeError.value = ''
+    editingCode.value = false
+  } else {
+    codeError.value = t('No institution has this code.')
+  }
+}
+
 const handleLogin = async () => {
   try {
-    await auth.login(form.email, form.password)
+    // Platform admins sign in without a code
+    await auth.login(form.email, form.password, config.value.institution && !editingCode.value ? code.value : '')
     toast.add({ title: t('Welcome back!'), description: t('Logged in as {name}', { name: auth.user?.name }), color: 'success' })
     router.push(auth.dashboardRoute)
   } catch (err) {
@@ -248,14 +301,8 @@ const handleLogin = async () => {
   }
 }
 
-// Roles the backend offers as password-less, read-only demos (empty when the demo is off)
-const demoRoles = ref([])
-onMounted(async () => {
-  try {
-    const { $api } = useNuxtApp()
-    demoRoles.value = (await $api('/auth/demo-roles')).data || []
-  } catch { }
-})
+// Roles this institution offers as password-less, read-only demos (empty when it is not a demo)
+const demoRoles = computed(() => (config.value.institution && !editingCode.value ? config.value.demo_roles || [] : []))
 
 const handleDemoLogin = async (role) => {
   try {
