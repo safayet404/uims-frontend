@@ -204,6 +204,67 @@
           </div>
         </div>
 
+        <!-- Exam routine -->
+        <div v-if="tab === 'routine'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="flex flex-wrap items-end justify-between gap-3 p-4 border-b border-gray-100">
+            <p class="text-sm text-gray-500">
+              {{ $t('The date and time of each subject. It is printed on the admit cards.') }}
+              <span v-if="exam.starts_on" class="block text-xs text-gray-400">{{ $t('Exam dates: {from} – {to}', { from: exam.starts_on, to: exam.ends_on || exam.starts_on }) }}</span>
+            </p>
+            <div v-if="canManage && schedule?.length" class="flex flex-wrap items-end gap-2 text-sm">
+              <label>
+                <span class="block text-xs text-gray-500 mb-1">{{ $t('Same time for all') }}</span>
+                <span class="flex items-center gap-1">
+                  <input v-model="allStart" type="time" :aria-label="$t('Start time for all subjects')" class="rounded-lg border border-gray-200 px-2 py-1 text-sm">
+                  –
+                  <input v-model="allEnd" type="time" :aria-label="$t('End time for all subjects')" class="rounded-lg border border-gray-200 px-2 py-1 text-sm">
+                </span>
+              </label>
+              <button type="button" :disabled="!allStart" class="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50" @click="applyTimeToAll">{{ $t('Apply') }}</button>
+            </div>
+          </div>
+          <TableSkeleton v-if="!schedule" :rows="5" :cols="4" />
+          <p v-else-if="!schedule.length" class="p-12 text-center text-gray-500">{{ $t('No subjects yet.') }}</p>
+          <table v-else class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs text-gray-500 uppercase tracking-wide bg-gray-50/60">
+                <th class="px-4 py-3 font-medium">{{ $t('Subject') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Date') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Starts') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Ends') }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="row in schedule" :key="row.subject_id">
+                <td class="px-4 py-2">
+                  <p class="font-medium text-gray-900">{{ row.name }} <span v-if="row.is_optional" class="text-xs text-amber-700">({{ $t('4th') }})</span></p>
+                  <p class="text-xs text-gray-400">{{ row.code }}<span v-if="row.stream"> · {{ $t(row.stream.charAt(0).toUpperCase() + row.stream.slice(1)) }}</span></p>
+                </td>
+                <template v-if="canManage">
+                  <td class="px-4 py-2">
+                    <input v-model="row.exam_date" type="date" :min="exam.starts_on || undefined" :max="exam.ends_on || undefined" :aria-label="$t('Date of {name}', { name: row.name })"
+                      class="rounded-lg border border-gray-200 px-2 py-1 text-sm">
+                    <span v-if="row.exam_date" class="ml-2 text-xs text-gray-400">{{ weekday(row.exam_date) }}</span>
+                  </td>
+                  <td class="px-4 py-2"><input v-model="row.start_time" type="time" :aria-label="$t('Start of {name}', { name: row.name })" class="rounded-lg border border-gray-200 px-2 py-1 text-sm"></td>
+                  <td class="px-4 py-2"><input v-model="row.end_time" type="time" :aria-label="$t('End of {name}', { name: row.name })" class="rounded-lg border border-gray-200 px-2 py-1 text-sm"></td>
+                </template>
+                <template v-else>
+                  <td class="px-4 py-2 text-gray-700">{{ row.exam_date ? `${row.exam_date} · ${weekday(row.exam_date)}` : '—' }}</td>
+                  <td class="px-4 py-2 text-gray-700">{{ row.start_time || '—' }}</td>
+                  <td class="px-4 py-2 text-gray-700">{{ row.end_time || '—' }}</td>
+                </template>
+              </tr>
+            </tbody>
+          </table>
+          <div v-if="canManage && schedule?.length" class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">{{ $t('Leave the date empty to keep a subject off the routine.') }}</p>
+            <button type="button" :disabled="savingSchedule" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 disabled:opacity-50" @click="saveSchedule">
+              {{ savingSchedule ? $t('Saving…') : $t('Save routine') }}
+            </button>
+          </div>
+        </div>
+
         <!-- Admit cards -->
         <div v-if="tab === 'admit'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
@@ -281,7 +342,7 @@ const canManage = computed(() => can('classes.manage'))
 
 const exam = ref(null)
 const groupId = ref(null)
-const tab = ref(['results', 'admit'].includes(route.query.tab) ? route.query.tab : 'marks')
+const tab = ref(['results', 'routine', 'admit'].includes(route.query.tab) ? route.query.tab : 'marks')
 const busy = ref(false)
 
 const sheetSubject = ref(null)
@@ -298,7 +359,7 @@ const published = computed(() => exam.value?.status === 'published')
 const mode = computed(() => exam.value?.mode)
 const group = computed(() => exam.value?.groups.find(g => g.id === groupId.value))
 const canRemark = computed(() => !published.value && !!results.value?.can_write_remarks)
-const tabs = [{ key: 'marks', label: 'Marks entry' }, { key: 'results', label: 'Results & report cards' }, { key: 'admit', label: 'Admit cards' }]
+const tabs = [{ key: 'marks', label: 'Marks entry' }, { key: 'results', label: 'Results & report cards' }, { key: 'routine', label: 'Exam routine' }, { key: 'admit', label: 'Admit cards' }]
 
 const isNumber = v => typeof v === 'number' && !Number.isNaN(v)
 const isFail = s => sheet.value && isNumber(s.marks) && s.marks < sheet.value.subject.pass_marks
@@ -346,6 +407,7 @@ const setTab = (key) => {
   syncQuery()
   if (key === 'results') loadResults()
   else if (key === 'admit') loadRoster()
+  else if (key === 'routine') loadSchedule()
   else loadExam()   // refresh the entry progress
 }
 
@@ -444,9 +506,35 @@ const admitPrintAll = () => withPdf(() => pdf.print(admitPath(null, true)))
 const admitDownloadOne = r => withPdf(() => pdf.download(admitPath(r.student_profile_id), `${slug(`admit card ${exam.value.name} ${r.name}`)}.pdf`))
 const admitPrintOne = r => withPdf(() => pdf.print(admitPath(r.student_profile_id, true)))
 
+// Exam routine
+const { isBn } = useLang()
+const schedule = ref(null)
+const savingSchedule = ref(false)
+const allStart = ref('10:00')
+const allEnd = ref('13:00')
+const weekday = d => new Date(`${d}T00:00:00`).toLocaleDateString(isBn.value ? 'bn-BD' : 'en-GB', { weekday: 'long' })
+const loadSchedule = async () => {
+  schedule.value = null
+  try { schedule.value = (await api.get(`/term-exams/${route.params.id}/schedule`)).data.subjects } catch { schedule.value = [] }
+}
+const applyTimeToAll = () => schedule.value.forEach((r) => { r.start_time = allStart.value; r.end_time = allEnd.value || null })
+const saveSchedule = async () => {
+  savingSchedule.value = true
+  try {
+    const res = await api.put(`/term-exams/${exam.value.id}/schedule`, {
+      rows: schedule.value.map(r => ({ subject_id: r.subject_id, exam_date: r.exam_date || null, start_time: r.exam_date ? (r.start_time || null) : null, end_time: r.exam_date ? (r.end_time || null) : null })),
+    })
+    toast.add({ title: res.message, color: 'success' })
+    schedule.value = res.data.subjects
+  } catch { /* useApi already shows the error */ } finally {
+    savingSchedule.value = false
+  }
+}
+
 onMounted(async () => {
   await loadExam()
   if (tab.value === 'results') loadResults()
   if (tab.value === 'admit') loadRoster()
+  if (tab.value === 'routine') loadSchedule()
 })
 </script>
