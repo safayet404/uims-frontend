@@ -35,7 +35,7 @@
     size="xs"
   >
     <UButton
-      label="Starter"
+      :label="$t('Starter')"
       variant="subtle"
       trailing-icon="i-lucide-chevron-down"
       size="xs"

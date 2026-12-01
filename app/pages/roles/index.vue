@@ -4,12 +4,12 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Roles</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Manage roles and their permissions</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Roles') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage roles and their permissions') }}</p>
             </div>
             <button @click="openCreate"
                 class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Add Role
+                <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Role') }}
             </button>
         </div>
 
@@ -24,17 +24,17 @@
                 class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
                 <div class="flex items-start justify-between mb-3">
                     <div>
-                        <p class="text-xs text-gray-400 mb-0.5">Total {{ role.users_count }} users</p>
+                        <p class="text-xs text-gray-400 mb-0.5">{{ $t('Total {a} users', { a: role.users_count }) }}</p>
                         <h3 class="text-base font-bold text-gray-900 uppercase tracking-wide">{{ role.name }}</h3>
                     </div>
                     <div class="flex gap-1">
                         <!-- History -->
-                        <button @click="openHistory(role)" title="Permission history"
+                        <button @click="openHistory(role)" :title="$t('Permission history')"
                             class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg">
                             <UIcon name="i-heroicons-clock" class="w-4 h-4" />
                         </button>
                         <!-- Clone -->
-                        <button @click="openClone(role)" title="Clone role"
+                        <button @click="openClone(role)" :title="$t('Clone role')"
                             class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg">
                             <UIcon name="i-heroicons-document-duplicate" class="w-4 h-4" />
                         </button>
@@ -43,11 +43,11 @@
 
                 <div class="flex items-center justify-between">
                     <div class="flex flex-wrap gap-1">
-                        <span class="text-xs text-gray-400">{{ role.permissions_count }} permissions</span>
+                        <span class="text-xs text-gray-400">{{ $t('{a} permissions', { a: role.permissions_count }) }}</span>
                     </div>
                     <button @click="openPermissions(role)"
                         class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
-                        Edit Role →
+                        {{ $t('Edit Role →') }}
                     </button>
                 </div>
             </div>
@@ -59,7 +59,7 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Add New Role</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Add New Role') }}</h3>
                         <button @click="showCreateModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -67,19 +67,19 @@
                     </div>
                     <div class="p-6 space-y-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Role Name *</label>
-                            <input v-model="createForm.name" placeholder="e.g. department-head" autocomplete="off"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Role Name *') }}</label>
+                            <input v-model="createForm.name" :placeholder="$t('e.g. department-head')" autocomplete="off"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
-                            <p class="text-xs text-gray-400 mt-1">Use lowercase with dashes (e.g. department-head)</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ $t('Use lowercase with dashes (e.g. department-head)') }}</p>
                             <p v-if="createErrors.name" class="text-red-500 text-xs mt-1">{{ createErrors.name }}</p>
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showCreateModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleCreate" :disabled="creating"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ creating ? 'Creating...' : 'Create Role' }}
+                            {{ creating ? $t('Creating...') : $t('Create Role') }}
                         </button>
                     </div>
                 </div>
@@ -95,9 +95,9 @@
                     @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900">Edit Role — <span
+                            <h3 class="text-lg font-semibold text-gray-900">{{ $t('Edit Role —') }} <span
                                     class="text-indigo-600 uppercase">{{ activeRole.name }}</span></h3>
-                            <p class="text-xs text-gray-400 mt-0.5">Set role permissions per module</p>
+                            <p class="text-xs text-gray-400 mt-0.5">{{ $t('Set role permissions per module') }}</p>
                         </div>
                         <button @click="showPermModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
@@ -107,7 +107,7 @@
 
                     <!-- Role name edit -->
                     <div class="px-6 py-3 border-b border-gray-100 shrink-0">
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Role Name</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ $t('Role Name') }}</label>
                         <input v-model="roleNameEdit" autocomplete="off"
                             class="w-64 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                     </div>
@@ -119,32 +119,29 @@
                     </div>
                     <div v-else class="flex-1 overflow-y-auto px-6 py-4">
                         <div class="mb-3 flex items-center gap-3">
-                            <button @click="selectAll" class="text-xs text-indigo-600 hover:underline">Select
-                                All</button>
+                            <button @click="selectAll" class="text-xs text-indigo-600 hover:underline">{{ $t('Select All') }}</button>
                             <span class="text-gray-300">|</span>
-                            <button @click="deselectAll" class="text-xs text-gray-500 hover:underline">Deselect
-                                All</button>
+                            <button @click="deselectAll" class="text-xs text-gray-500 hover:underline">{{ $t('Deselect All') }}</button>
                         </div>
                         <table class="w-full">
                             <thead class="sticky top-0 bg-white">
                                 <tr class="border-b border-gray-200">
                                     <th class="py-2 text-left text-xs font-semibold text-gray-500 uppercase w-1/3">
-                                        Module</th>
-                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">Read</th>
-                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">Create
+                                        {{ $t('Module') }}</th>
+                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Read') }}</th>
+                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Create') }}
                                     </th>
-                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">Edit</th>
-                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">Delete
+                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Edit') }}</th>
+                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Delete') }}
                                     </th>
-                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">Other
+                                    <th class="py-2 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Other') }}
                                     </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
                                 <tr v-for="mod in permModules" :key="mod.module" class="hover:bg-gray-50">
                                     <td class="py-3 pr-4">
-                                        <span class="text-sm font-medium text-gray-900 capitalize">{{ mod.module
-                                            }}</span>
+                                        <span class="text-sm font-medium text-gray-900 capitalize">{{ $t(mod.module || '') }}</span>
                                     </td>
                                     <td class="py-3 text-center"
                                         v-for="action in ['read', 'create', 'edit', 'delete', 'other']" :key="action">
@@ -163,10 +160,10 @@
 
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100 shrink-0">
                         <button @click="showPermModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="savePermissions" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving ? 'Saving...' : 'Save Permissions' }}
+                            {{ saving ? $t('Saving...') : $t('Save Permissions') }}
                         </button>
                     </div>
                 </div>
@@ -179,28 +176,28 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Clone Role</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Clone Role') }}</h3>
                         <button @click="showCloneModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
                         </button>
                     </div>
                     <div class="p-6 space-y-3">
-                        <p class="text-sm text-gray-600">Cloning permissions from <strong
+                        <p class="text-sm text-gray-600">{{ $t('Cloning permissions from') }} <strong
                                 class="text-indigo-600 uppercase">{{
                                     cloneSource?.name }}</strong></p>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">New Role Name *</label>
-                            <input v-model="cloneName" placeholder="e.g. senior-faculty" autocomplete="off"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('New Role Name *') }}</label>
+                            <input v-model="cloneName" :placeholder="$t('e.g. senior-faculty')" autocomplete="off"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showCloneModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleClone" :disabled="cloning"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ cloning ? 'Cloning...' : 'Clone Role' }}
+                            {{ cloning ? $t('Cloning...') : $t('Clone Role') }}
                         </button>
                     </div>
                 </div>
@@ -215,7 +212,7 @@
                     @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900">Permission Change History</h3>
+                            <h3 class="text-lg font-semibold text-gray-900">{{ $t('Permission Change History') }}</h3>
                             <p class="text-xs text-gray-400 mt-0.5 uppercase">{{ historyRole?.name }}</p>
                         </div>
                         <button @click="showHistoryModal = false"
@@ -229,8 +226,7 @@
                                 class="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto">
                             </div>
                         </div>
-                        <div v-else-if="!history.length" class="text-center py-8 text-gray-400 text-sm">No history
-                            found.</div>
+                        <div v-else-if="!history.length" class="text-center py-8 text-gray-400 text-sm">{{ $t('No history found.') }}</div>
                         <div v-else class="space-y-4">
                             <div v-for="log in history" :key="log.id" class="border border-gray-100 rounded-xl p-4">
                                 <div class="flex items-center justify-between mb-2">
@@ -242,24 +238,24 @@
                                     <span class="text-xs text-gray-400">{{ formatDate(log.created_at) }}</span>
                                 </div>
                                 <div v-if="log.new_values?.granted?.length" class="flex flex-wrap gap-1 mb-1">
-                                    <span class="text-xs text-gray-500 mr-1">Granted:</span>
+                                    <span class="text-xs text-gray-500 mr-1">{{ $t('Granted:') }}</span>
                                     <span v-for="p in log.new_values.granted" :key="p"
                                         class="inline-flex px-2 py-0.5 text-xs font-medium text-green-700 bg-green-50 rounded-full">{{
                                             p }}</span>
                                 </div>
                                 <div v-if="log.new_values?.revoked?.length" class="flex flex-wrap gap-1">
-                                    <span class="text-xs text-gray-500 mr-1">Revoked:</span>
+                                    <span class="text-xs text-gray-500 mr-1">{{ $t('Revoked:') }}</span>
                                     <span v-for="p in log.new_values.revoked" :key="p"
                                         class="inline-flex px-2 py-0.5 text-xs font-medium text-red-700 bg-red-50 rounded-full">{{
                                             p }}</span>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-2">IP: {{ log.ip_address }}</p>
+                                <p class="text-xs text-gray-400 mt-2">{{ $t('IP: {a}', { a: log.ip_address }) }}</p>
                             </div>
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-gray-100 shrink-0 text-right">
                         <button @click="showHistoryModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Close</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Close') }}</button>
                     </div>
                 </div>
             </div>
@@ -271,6 +267,7 @@
 <script setup>
 import dayjs from 'dayjs'
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -327,10 +324,10 @@ const handleCreate = async () => {
     creating.value = true
     try {
         await api.post('/roles', { name: createForm.name })
-        toast.add({ title: 'Role created', color: 'success' })
+        toast.add({ title: t('Role created'), color: 'success' })
         showCreateModal.value = false; fetchRoles()
     } catch (err) {
-        createErrors.value.name = err?.data?.errors?.name?.[0] || 'Error'
+        createErrors.value.name = err?.data?.errors?.name?.[0] || t('Error')
     } finally { creating.value = false }
 }
 
@@ -382,9 +379,9 @@ const savePermissions = async () => {
             await api.put(`/roles/${activeRole.value.id}`, { name: roleNameEdit.value })
         }
         await api.patch(`/roles/${activeRole.value.id}/permissions`, { permissions: permMatrix.value })
-        toast.add({ title: 'Permissions saved', color: 'success' })
+        toast.add({ title: t('Permissions saved'), color: 'success' })
         showPermModal.value = false; fetchRoles()
-    } catch { toast.add({ title: 'Failed to save', color: 'error' }) }
+    } catch { toast.add({ title: t('Failed to save'), color: 'error' }) }
     finally { saving.value = false }
 }
 
@@ -396,10 +393,10 @@ const handleClone = async () => {
     cloning.value = true
     try {
         await api.post(`/roles/${cloneSource.value.id}/clone`, { name: cloneName.value })
-        toast.add({ title: 'Role cloned', color: 'success' })
+        toast.add({ title: t('Role cloned'), color: 'success' })
         showCloneModal.value = false; fetchRoles()
     } catch (err) {
-        toast.add({ title: err?.data?.message || 'Clone failed', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Clone failed'), color: 'error' })
     } finally { cloning.value = false }
 }
 

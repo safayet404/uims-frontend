@@ -1,6 +1,8 @@
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   const router = useRouter()
+  // The API answers in this language (messages and validation errors)
+  const { locale } = useLang()
 
   const api = $fetch.create({
     baseURL: config.public.apiBase,
@@ -14,6 +16,8 @@ export default defineNuxtPlugin(() => {
           Accept: 'application/json',
         }
       }
+      if (options.headers instanceof Headers) options.headers.set('Accept-Language', locale.value)
+      else options.headers = { ...options.headers, 'Accept-Language': locale.value }
     },
 
     onResponseError({ response }) {

@@ -179,7 +179,7 @@ const emit = defineEmits(['imported'])
 const api = useApi()
 const toast = useToast()
 const config = useRuntimeConfig()
-const { t } = useLang()
+const { t, locale } = useLang()
 
 const step = ref('choose')
 const file = ref(null)
@@ -215,7 +215,7 @@ const downloadTemplate = async () => {
   downloading.value = true
   try {
     const res = await fetch(`${config.public.apiBase}/student-groups/${props.group.id}/import/template`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('unicore_token')}` },
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('unicore_token')}`, 'Accept-Language': locale.value },
     })
     if (!res.ok) throw new Error()
     saveBlob(await res.blob(), `students-${slug(props.group.display_name)}.xlsx`)

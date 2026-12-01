@@ -4,17 +4,17 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Permissions</h2>
-                <p class="text-sm text-gray-500 mt-0.5">All system permissions grouped by module</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Permissions') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('All system permissions grouped by module') }}</p>
             </div>
             <div class="flex gap-2">
                 <button @click="openBulkCreate"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                    <UIcon name="i-heroicons-squares-plus" class="w-4 h-4" /> Bulk Create
+                    <UIcon name="i-heroicons-squares-plus" class="w-4 h-4" /> {{ $t('Bulk Create') }}
                 </button>
                 <button @click="openCreate"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Add Permission
+                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Permission') }}
                 </button>
             </div>
         </div>
@@ -24,7 +24,7 @@
             <div class="relative max-w-sm">
                 <UIcon name="i-heroicons-magnifying-glass"
                     class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input v-model="search" @input="filterPerms" placeholder="Search permissions..."
+                <input v-model="search" @input="filterPerms" :placeholder="$t('Search permissions...')"
                     autocomplete="new-password" type="search"
                     class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
             </div>
@@ -52,7 +52,7 @@
                         <div class="flex items-center gap-3">
                             <span
                                 :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', actionColor(perm.action)]">
-                                {{ perm.action }}
+                                {{ $t(perm.action || '') }}
                             </span>
                             <span class="text-sm font-mono text-gray-700">{{ perm.name }}</span>
                         </div>
@@ -69,7 +69,7 @@
                     </div>
                 </div>
             </div>
-            <p v-if="!Object.keys(filteredGrouped).length" class="text-center text-gray-400 py-12">No permissions found
+            <p v-if="!Object.keys(filteredGrouped).length" class="text-center text-gray-400 py-12">{{ $t('No permissions found') }}
             </p>
         </div>
 
@@ -79,8 +79,8 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">{{ editingPerm ? 'Edit Permission' :
-                            'AddPermission' }}</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ editingPerm ? $t('Edit Permission') :
+                            $t('Add Permission') }}</h3>
                         <button @click="showModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -88,20 +88,20 @@
                     </div>
                     <div class="p-6 space-y-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Permission Name *</label>
-                            <input v-model="form.name" placeholder="module.action (e.g. students.export)"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Permission Name *') }}</label>
+                            <input v-model="form.name" :placeholder="$t('module.action (e.g. students.export)')"
                                 autocomplete="off"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 font-mono" />
-                            <p class="text-xs text-gray-400 mt-1">Use lowercase dot notation: module.action</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ $t('Use lowercase dot notation: module.action') }}</p>
                             <p v-if="formErrors.name" class="text-red-500 text-xs mt-1">{{ formErrors.name }}</p>
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleSubmit" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving ? 'Saving...' : (editingPerm ? 'Save' : 'Create') }}
+                            {{ saving ? $t('Saving...') : (editingPerm ? $t('Save') : $t('Create')) }}
                         </button>
                     </div>
                 </div>
@@ -114,7 +114,7 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Bulk Create Permissions</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Bulk Create Permissions') }}</h3>
                         <button @click="showBulkModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -122,12 +122,12 @@
                     </div>
                     <div class="p-6 space-y-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Module Name *</label>
-                            <input v-model="bulkForm.module" placeholder="e.g. reports" autocomplete="off"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Module Name *') }}</label>
+                            <input v-model="bulkForm.module" :placeholder="$t('e.g. reports')" autocomplete="off"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Actions *</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ $t('Actions *') }}</label>
                             <div class="flex flex-wrap gap-2">
                                 <label v-for="action in allActions" :key="action"
                                     class="flex items-center gap-1.5 cursor-pointer">
@@ -140,10 +140,10 @@
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showBulkModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleBulkCreate" :disabled="bulkCreating"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ bulkCreating ? 'Creating...' : 'Create Permissions' }}
+                            {{ bulkCreating ? $t('Creating...') : $t('Create Permissions') }}
                         </button>
                     </div>
                 </div>
@@ -156,18 +156,17 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-red-600">Delete Permission</h3>
+                        <h3 class="text-lg font-semibold text-red-600">{{ $t('Delete Permission') }}</h3>
                     </div>
                     <div class="p-6">
-                        <p class="text-sm text-gray-600">Delete permission <strong class="font-mono">{{
-                            deletingPerm?.name }}</strong>? This will remove it from all roles.</p>
+                        <p class="text-sm text-gray-600">{{ $t('Delete permission {name}? This will remove it from all roles.', { name: deletingPerm?.name }) }}</p>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showDeleteModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleDelete" :disabled="deleting"
                             class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
-                            {{ deleting ? 'Deleting...' : 'Delete' }}
+                            {{ deleting ? $t('Deleting...') : $t('Delete') }}
                         </button>
                     </div>
                 </div>
@@ -179,6 +178,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -268,7 +268,7 @@ const handleSubmit = async () => {
         toast.add({ title: editingPerm.value ? 'Permission updated' : 'Permission created', color: 'success' })
         showModal.value = false; fetchPermissions()
     } catch (err) {
-        formErrors.value.name = err?.data?.errors?.name?.[0] || 'Error'
+        formErrors.value.name = err?.data?.errors?.name?.[0] || t('Error')
     } finally { saving.value = false }
 }
 
@@ -293,7 +293,7 @@ const handleDelete = async () => {
     deleting.value = true
     try {
         await api.delete(`/permissions/${deletingPerm.value.id}`)
-        toast.add({ title: 'Permission deleted', color: 'success' })
+        toast.add({ title: t('Permission deleted'), color: 'success' })
         showDeleteModal.value = false; fetchPermissions()
     } finally { deleting.value = false }
 }

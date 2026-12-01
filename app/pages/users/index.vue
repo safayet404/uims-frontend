@@ -4,19 +4,19 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Users</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Manage all system users and their roles</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Users') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage all system users and their roles') }}</p>
             </div>
             <div class="flex gap-2">
                 <button @click="handleExport" :disabled="exporting"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
                     <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" />
-                    {{ exporting ? 'Exporting...' : 'Export' }}
+                    {{ exporting ? $t('Exporting...') : $t('Export') }}
                 </button>
                 <button @click="openCreate"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
                     <UIcon name="i-heroicons-plus" class="w-4 h-4" />
-                    Add User
+                    {{ $t('Add User') }}
                 </button>
             </div>
         </div>
@@ -25,7 +25,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div v-for="s in statCards" :key="s.label" class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-gray-900">{{ s.value }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">{{ s.label }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t(s.label) }}</p>
             </div>
         </div>
 
@@ -36,41 +36,41 @@
                     <UIcon name="i-heroicons-magnifying-glass"
                         class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input autocomplete="new-password" name="unicore_search" type="search" v-model="filters.search"
-                        @input="debouncedFetch" placeholder="Search name, email, ID..."
+                        @input="debouncedFetch" :placeholder="$t('Search name, email, ID...')"
                         class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <select v-model="filters.role" @change="fetchUsers"
                     class="w-40 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Roles</option>
-                    <option v-for="r in roles" :key="r.value" :value="r.value">{{ r.label }}</option>
+                    <option value="">{{ $t('All Roles') }}</option>
+                    <option v-for="r in roles" :key="r.value" :value="r.value">{{ $t(r.label) }}</option>
                 </select>
                 <select v-model="filters.status" @change="fetchUsers"
                     class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="suspended">Suspended</option>
+                    <option value="">{{ $t('All Status') }}</option>
+                    <option value="active">{{ $t('Active') }}</option>
+                    <option value="inactive">{{ $t('Inactive') }}</option>
+                    <option value="suspended">{{ $t('Suspended') }}</option>
                 </select>
                 <button v-if="hasFilters" @click="clearFilters"
-                    class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">Clear</button>
+                    class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">{{ $t('Clear') }}</button>
             </div>
         </div>
 
         <!-- Bulk actions -->
         <div v-if="selected.length"
             class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex items-center gap-3">
-            <span class="text-sm font-medium text-indigo-700">{{ selected.length }} selected</span>
+            <span class="text-sm font-medium text-indigo-700">{{ $t('{a} selected', { a: selected.length }) }}</span>
             <div class="flex gap-2 ml-auto">
                 <button @click="bulkAction('activate')"
-                    class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">Activate</button>
+                    class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">{{ $t('Activate') }}</button>
                 <button @click="bulkAction('deactivate')"
-                    class="px-3 py-1.5 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-lg hover:bg-yellow-200">Deactivate</button>
+                    class="px-3 py-1.5 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-lg hover:bg-yellow-200">{{ $t('Deactivate') }}</button>
                 <button @click="bulkAction('suspend')"
-                    class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">Suspend</button>
+                    class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">{{ $t('Suspend') }}</button>
                 <button @click="bulkAction('delete')"
-                    class="px-3 py-1.5 text-xs font-medium text-red-700 border border-red-300 rounded-lg hover:bg-red-50">Delete</button>
+                    class="px-3 py-1.5 text-xs font-medium text-red-700 border border-red-300 rounded-lg hover:bg-red-50">{{ $t('Delete') }}</button>
                 <button @click="selected = []"
-                    class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-800">Cancel</button>
+                    class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-800">{{ $t('Cancel') }}</button>
             </div>
         </div>
 
@@ -79,10 +79,9 @@
             <TableSkeleton v-if="loading" />
             <div v-else-if="!users.length" class="p-12 text-center">
                 <UIcon name="i-heroicons-users" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p class="text-gray-500 mb-3">No users found</p>
+                <p class="text-gray-500 mb-3">{{ $t('No users found') }}</p>
                 <button @click="openCreate"
-                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">Add
-                    First User</button>
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">{{ $t('Add First User') }}</button>
             </div>
             <table v-else class="w-full">
                 <thead class="bg-gray-50 border-b border-gray-200">
@@ -90,20 +89,20 @@
                         <th class="w-10 px-4 py-3"><input type="checkbox" :checked="allSelected" @change="toggleAll"
                                 class="rounded border-gray-300" /></th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            User</th>
+                            {{ $t('User') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-                            Role</th>
+                            {{ $t('Role') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">
                             ID</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                            Last Login</th>
+                            {{ $t('Last Login') }}</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Status</th>
+                            {{ $t('Status') }}</th>
                         <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Actions</th>
+                            {{ $t('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -131,12 +130,11 @@
                         </td>
                         <td class="px-4 py-3 hidden lg:table-cell">
                             <span class="text-xs text-gray-500">{{ user.last_login_at ? formatDate(user.last_login_at) :
-                                'Never' }}</span>
+                                $t('Never') }}</span>
                         </td>
                         <td class="px-4 py-3">
                             <span
-                                :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusClass(user.status)]">{{
-                                    user.status }}</span>
+                                :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusClass(user.status)]">{{ $t(user.status || '') }}</span>
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-1">
@@ -159,8 +157,7 @@
             </table>
             <div v-if="pagination.last_page > 1"
                 class="border-t border-gray-100 px-4 py-3 flex items-center justify-between">
-                <p class="text-sm text-gray-500">Showing {{ (pagination.current_page - 1) * 15 + 1 }}–{{
-                    Math.min(pagination.current_page * 15, pagination.total) }} of {{ pagination.total }}</p>
+                <p class="text-sm text-gray-500">{{ $t('Showing {a}–{b} of {c}', { a: (pagination.current_page - 1) * 15 + 1, b: Math.min(pagination.current_page * 15, pagination.total), c: pagination.total }) }}</p>
                 <div class="flex gap-1">
                     <button @click="changePage(pagination.current_page - 1)" :disabled="pagination.current_page === 1"
                         class="px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 rounded disabled:opacity-40">‹</button>
@@ -181,7 +178,7 @@
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
                     @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">{{ editingUser ? 'Edit User' : 'Add New User' }}
+                        <h3 class="text-lg font-semibold text-gray-900">{{ editingUser ? $t('Edit User') : $t('Add New User') }}
                         </h3>
                         <button @click="showModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
@@ -191,67 +188,66 @@
                     <div class="p-6">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Full Name *') }}</label>
                                 <input v-model="form.name" autocomplete="off" placeholder="John Doe"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900" />
                                 <p v-if="formErrors.name" class="text-red-500 text-xs mt-1">{{ formErrors.name }}</p>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Email *') }}</label>
                                 <input v-model="form.email" type="email" autocomplete="off"
                                     placeholder="user@unicore.edu"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900" />
                                 <p v-if="formErrors.email" class="text-red-500 text-xs mt-1">{{ formErrors.email }}</p>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Phone') }}</label>
                                 <input v-model="form.phone" autocomplete="off" placeholder="+880..."
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Role *</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Role *') }}</label>
                                 <select v-model="form.role"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select role</option>
-                                    <option v-for="r in roles" :key="r.value" :value="r.value">{{ r.label }}</option>
+                                    <option value="">{{ $t('Select role') }}</option>
+                                    <option v-for="r in roles" :key="r.value" :value="r.value">{{ $t(r.label) }}</option>
                                 </select>
                                 <p v-if="formErrors.role" class="text-red-500 text-xs mt-1">{{ formErrors.role }}</p>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Gender') }}</label>
                                 <select v-model="form.gender"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select gender</option>
-                                    <option value="male">Male</option>
-                                    <option value="female">Female</option>
-                                    <option value="other">Other</option>
+                                    <option value="">{{ $t('Select gender') }}</option>
+                                    <option value="male">{{ $t('Male') }}</option>
+                                    <option value="female">{{ $t('Female') }}</option>
+                                    <option value="other">{{ $t('Other') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Status') }}</label>
                                 <select v-model="form.status"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                    <option value="suspended">Suspended</option>
+                                    <option value="active">{{ $t('Active') }}</option>
+                                    <option value="inactive">{{ $t('Inactive') }}</option>
+                                    <option value="suspended">{{ $t('Suspended') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Employee ID') }}</label>
                                 <input v-model="form.employee_id" placeholder="EMP-001"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Student ID') }}</label>
                                 <input v-model="form.student_id" placeholder="212-0136-006" maxlength="12"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900 font-mono" />
-                                <p class="text-xs text-gray-400 mt-1">Format: YYS-SSSS-DDD (Year+Semester · Serial ·
-                                    Dept code)</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ $t('Format: YYS-SSSS-DDD (Year+Semester · Serial · Dept code)') }}</p>
                             </div>
                             <div v-if="!editingUser" class="col-span-2">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Password *') }}</label>
                                 <input autocomplete="off" v-model="form.password" type="password"
-                                    placeholder="Min 8 characters"
+                                    :placeholder="$t('Min 8 characters')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-900" />
                                 <p v-if="formErrors.password" class="text-red-500 text-xs mt-1">{{ formErrors.password
                                 }}</p>
@@ -260,10 +256,10 @@
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleSubmit" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving ? 'Saving...' : (editingUser ? 'Save Changes' : 'Create User') }}
+                            {{ saving ? $t('Saving...') : (editingUser ? $t('Save Changes') : $t('Create User')) }}
                         </button>
                     </div>
                 </div>
@@ -278,7 +274,7 @@
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
                     @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">User Profile</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('User Profile') }}</h3>
                         <button @click="showViewModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -296,31 +292,29 @@
                                         class="inline-flex px-2 py-0.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-full capitalize">{{
                                             viewingUser.roles?.[0] }}</span>
                                     <span
-                                        :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusClass(viewingUser.status)]">{{
-                                            viewingUser.status }}</span>
+                                        :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusClass(viewingUser.status)]">{{ $t(viewingUser.status || '') }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div v-for="f in userFields" :key="f.label" class="bg-gray-50 rounded-lg p-3">
-                                <p class="text-xs text-gray-400 mb-0.5">{{ f.label }}</p>
+                                <p class="text-xs text-gray-400 mb-0.5">{{ $t(f.label) }}</p>
                                 <p class="text-sm font-medium text-gray-900">{{ f.value || '—' }}</p>
                             </div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-gray-100 flex-wrap">
                             <button v-if="viewingUser.status !== 'active'" @click="changeStatus(viewingUser, 'active')"
-                                class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">Activate</button>
+                                class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">{{ $t('Activate') }}</button>
                             <button v-if="viewingUser.status !== 'suspended'"
                                 @click="changeStatus(viewingUser, 'suspended')"
-                                class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">Suspend</button>
+                                class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">{{ $t('Suspend') }}</button>
                             <button @click="openResetPassword(viewingUser)"
-                                class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Reset
-                                Password</button>
+                                class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">{{ $t('Reset Password') }}</button>
                             <button @click="() => { showViewModal = false; openEdit(viewingUser) }"
-                                class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100 ml-auto">Edit</button>
+                                class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100 ml-auto">{{ $t('Edit') }}</button>
                         </div>
                         <div>
-                            <h5 class="text-sm font-semibold text-gray-700 mb-3">Recent Activity</h5>
+                            <h5 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('Recent Activity') }}</h5>
                             <div class="space-y-1 max-h-48 overflow-y-auto">
                                 <div v-for="log in userActivity" :key="log.id"
                                     class="flex items-center gap-3 text-xs py-1.5 border-b border-gray-50">
@@ -329,8 +323,7 @@
                                     <span class="flex-1 text-gray-700 truncate">{{ log.description }}</span>
                                     <span class="text-gray-400 font-mono">{{ log.ip_address }}</span>
                                 </div>
-                                <p v-if="!userActivity.length" class="text-gray-400 text-center py-3 text-xs">No
-                                    activity yet</p>
+                                <p v-if="!userActivity.length" class="text-gray-400 text-center py-3 text-xs">{{ $t('No activity yet') }}</p>
                             </div>
                         </div>
                     </div>
@@ -344,32 +337,32 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Reset Password</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Reset Password') }}</h3>
                         <button @click="showResetModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
                         </button>
                     </div>
                     <div class="p-6 space-y-4">
-                        <p class="text-sm text-gray-600">Set a new password for <strong>{{ resetUser?.name }}</strong>
+                        <p class="text-sm text-gray-600">{{ $t('Set a new password for') }} <strong>{{ resetUser?.name }}</strong>
                         </p>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-                            <input v-model="newPassword" type="password" placeholder="Min 8 characters"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('New Password') }}</label>
+                            <input v-model="newPassword" type="password" :placeholder="$t('Min 8 characters')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                            <input v-model="newPasswordConfirm" type="password" placeholder="Repeat password"
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ $t('Confirm Password') }}</label>
+                            <input v-model="newPasswordConfirm" type="password" :placeholder="$t('Repeat password')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showResetModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleResetPassword" :disabled="resetting"
                             class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
-                            {{ resetting ? 'Resetting...' : 'Reset Password' }}
+                            {{ resetting ? $t('Resetting...') : $t('Reset Password') }}
                         </button>
                     </div>
                 </div>
@@ -382,18 +375,17 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-red-600">Delete User</h3>
+                        <h3 class="text-lg font-semibold text-red-600">{{ $t('Delete User') }}</h3>
                     </div>
                     <div class="p-6">
-                        <p class="text-sm text-gray-600">Are you sure you want to delete <strong>{{ deletingUser?.name
-                        }}</strong>? This action cannot be undone.</p>
+                        <p class="text-sm text-gray-600">{{ $t('Delete {name}? This action cannot be undone.', { name: deletingUser?.name }) }}</p>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showDeleteModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleDelete" :disabled="deleting"
                             class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
-                            {{ deleting ? 'Deleting...' : 'Delete' }}
+                            {{ deleting ? $t('Deleting...') : $t('Delete') }}
                         </button>
                     </div>
                 </div>
@@ -406,6 +398,7 @@
 <script setup>
 import dayjs from 'dayjs'
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -541,7 +534,7 @@ const handleDelete = async () => {
     deleting.value = true
     try {
         await api.delete(`/users/${deletingUser.value.id}`)
-        toast.add({ title: 'User deleted', color: 'success' })
+        toast.add({ title: t('User deleted'), color: 'success' })
         showDeleteModal.value = false; fetchUsers(); fetchStats()
     } finally { deleting.value = false }
 }
@@ -560,11 +553,11 @@ const openResetPassword = (user) => {
 }
 
 const handleResetPassword = async () => {
-    if (newPassword.value !== newPasswordConfirm.value) { toast.add({ title: 'Passwords do not match', color: 'error' }); return }
+    if (newPassword.value !== newPasswordConfirm.value) { toast.add({ title: t('Passwords do not match'), color: 'error' }); return }
     resetting.value = true
     try {
         await api.post(`/users/${resetUser.value.id}/reset-password`, { password: newPassword.value, password_confirmation: newPasswordConfirm.value })
-        toast.add({ title: 'Password reset', color: 'success' }); showResetModal.value = false
+        toast.add({ title: t('Password reset'), color: 'success' }); showResetModal.value = false
     } finally { resetting.value = false }
 }
 
@@ -575,7 +568,7 @@ const bulkAction = async (action) => {
         toast.add({ title: `Bulk ${action} done`, color: 'success' })
         selected.value = []; fetchUsers(); fetchStats()
     } catch (err) {
-        toast.add({ title: err?.data?.message || 'Bulk action failed', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Bulk action failed'), color: 'error' })
     }
 }
 
@@ -588,7 +581,7 @@ const handleExport = async () => {
         const blob = await res.blob()
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a'); a.href = url; a.download = `users-${new Date().toISOString().slice(0, 10)}.xlsx`; a.click()
-        URL.revokeObjectURL(url); toast.add({ title: 'Exported', color: 'success' })
+        URL.revokeObjectURL(url); toast.add({ title: t('Exported'), color: 'success' })
     } finally { exporting.value = false }
 }
 

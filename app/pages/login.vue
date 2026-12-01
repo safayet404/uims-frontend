@@ -242,7 +242,8 @@ const handleLogin = async () => {
     toast.add({ title: t('Welcome back!'), description: t('Logged in as {name}', { name: auth.user?.name }), color: 'success' })
     router.push(auth.dashboardRoute)
   } catch (err) {
-    const msg = err?.data?.message || t('Login failed. Please check your credentials.')
+    // The reason ("wrong password") is in errors; message is only "Validation failed."
+    const msg = Object.values(err?.data?.errors || {})[0]?.[0] || err?.data?.message || t('Login failed. Please check your credentials.')
     toast.add({ title: t('Login failed'), description: msg, color: 'error' })
   }
 }

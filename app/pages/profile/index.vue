@@ -3,8 +3,8 @@
 
         <!-- Header -->
         <div>
-            <h2 class="text-xl font-bold text-gray-900">My Profile</h2>
-            <p class="text-sm text-gray-500 mt-0.5">Manage your account information and preferences</p>
+            <h2 class="text-xl font-bold text-gray-900">{{ $t('My Profile') }}</h2>
+            <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage your account information and preferences') }}</p>
         </div>
 
         <!-- Profile hero card -->
@@ -34,7 +34,7 @@
                             </span>
                             <span class="inline-flex items-center gap-1 text-xs text-gray-500">
                                 <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                                Active
+                                {{ $t('Active') }}
                             </span>
                         </div>
                     </div>
@@ -47,7 +47,7 @@
                         <div class="w-px h-8 bg-gray-200"></div>
                         <div>
                             <p class="text-lg font-bold text-gray-900">{{ memberSince }}</p>
-                            <p class="text-xs text-gray-400">Member Since</p>
+                            <p class="text-xs text-gray-400">{{ $t('Member Since') }}</p>
                         </div>
                     </div>
                 </div>
@@ -56,7 +56,7 @@
                 <div v-if="uploadingAvatar" class="flex items-center gap-2 text-sm text-indigo-600 mb-3">
                     <div class="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin">
                     </div>
-                    Uploading avatar...
+                    {{ $t('Uploading avatar...') }}
                 </div>
             </div>
         </div>
@@ -69,55 +69,55 @@
                 <!-- Personal Information -->
                 <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Personal Information</h3>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Personal Information') }}</h3>
                     </div>
                     <div class="p-6">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Full Name</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Full Name') }}</label>
                                 <input v-model="profileForm.name" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Email') }}</label>
                                 <input v-model="profileForm.email" type="text" inputmode="email"
                                     autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Phone') }}</label>
                                 <input v-model="profileForm.phone" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Gender</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Gender') }}</label>
                                 <select v-model="profileForm.gender"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select</option>
-                                    <option value="male">Male</option>
-                                    <option value="female">Female</option>
-                                    <option value="other">Other</option>
+                                    <option value="">{{ $t('Select') }}</option>
+                                    <option value="male">{{ $t('Male') }}</option>
+                                    <option value="female">{{ $t('Female') }}</option>
+                                    <option value="other">{{ $t('Other') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Date of Birth</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Date of Birth') }}</label>
                                 <input v-model="profileForm.date_of_birth" type="text" autocomplete="new-password"
                                     placeholder="YYYY-MM-DD"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">City</label>
-                                <input v-model="profileForm.city" autocomplete="new-password" placeholder="Dhaka"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('City') }}</label>
+                                <input v-model="profileForm.city" autocomplete="new-password" :placeholder="$t('Dhaka')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Country</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Country') }}</label>
                                 <input v-model="profileForm.country" autocomplete="new-password"
-                                    placeholder="Bangladesh"
+                                    :placeholder="$t('Bangladesh')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Address</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Address') }}</label>
                                 <textarea v-model="profileForm.address" rows="2" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 resize-none"></textarea>
                             </div>
@@ -126,7 +126,7 @@
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveProfile" :disabled="savingProfile"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ savingProfile ? 'Saving...' : 'Save Profile' }}
+                            {{ savingProfile ? $t('Saving...') : $t('Save Profile') }}
                         </button>
                     </div>
                 </div>
@@ -134,12 +134,12 @@
                 <!-- Change Password -->
                 <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Change Password</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Leave blank to keep current password</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Change Password') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Leave blank to keep current password') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Current Password</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Current Password') }}</label>
                             <div class="relative">
                                 <input v-model="passwordForm.current_password"
                                     :type="showCurrentPwd ? 'text' : 'password'" autocomplete="current-password"
@@ -154,7 +154,7 @@
                                 passwordErrors.current_password }}</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">New Password</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('New Password') }}</label>
                             <div class="relative">
                                 <input v-model="passwordForm.password" :type="showNewPwd ? 'text' : 'password'"
                                     autocomplete="new-password"
@@ -172,14 +172,14 @@
                                         :class="['h-1 flex-1 rounded-full', i <= passwordStrength.score ? passwordStrength.color : 'bg-gray-200']">
                                     </div>
                                 </div>
-                                <p :class="['text-xs mt-1', passwordStrength.textColor]">{{ passwordStrength.label }}
+                                <p :class="['text-xs mt-1', passwordStrength.textColor]">{{ $t(passwordStrength.label) }}
                                 </p>
                             </div>
                             <p v-if="passwordErrors.password" class="text-red-500 text-xs mt-1">{{
                                 passwordErrors.password }}</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Confirm New Password</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Confirm New Password') }}</label>
                             <div class="relative">
                                 <input v-model="passwordForm.password_confirmation"
                                     :type="showConfirmPwd ? 'text' : 'password'" autocomplete="new-password"
@@ -191,14 +191,14 @@
                                 </button>
                             </div>
                             <p v-if="passwordForm.password_confirmation && passwordForm.password !== passwordForm.password_confirmation"
-                                class="text-red-500 text-xs mt-1">Passwords do not match</p>
+                                class="text-red-500 text-xs mt-1">{{ $t('Passwords do not match') }}</p>
                         </div>
                     </div>
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="changePassword"
                             :disabled="savingPassword || !passwordForm.current_password || !passwordForm.password"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ savingPassword ? 'Updating...' : 'Update Password' }}
+                            {{ savingPassword ? $t('Updating...') : $t('Update Password') }}
                         </button>
                     </div>
                 </div>
@@ -210,35 +210,35 @@
 
                 <!-- Account Info -->
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-                    <h3 class="text-base font-semibold text-gray-900">Account Info</h3>
+                    <h3 class="text-base font-semibold text-gray-900">{{ $t('Account Info') }}</h3>
                     <div v-for="info in accountInfo" :key="info.label" class="flex flex-col gap-0.5">
-                        <p class="text-xs text-gray-400">{{ info.label }}</p>
+                        <p class="text-xs text-gray-400">{{ $t(info.label) }}</p>
                         <p class="text-sm font-medium text-gray-900">{{ info.value || '—' }}</p>
                     </div>
                 </div>
 
                 <!-- Permissions summary -->
                 <div class="bg-white rounded-2xl border border-gray-200 p-5">
-                    <h3 class="text-base font-semibold text-gray-900 mb-3">My Roles</h3>
+                    <h3 class="text-base font-semibold text-gray-900 mb-3">{{ $t('My Roles') }}</h3>
                     <div class="flex flex-wrap gap-2">
                         <span v-for="role in auth.roles" :key="role"
                             class="inline-flex px-3 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full capitalize">
                             {{ role.replace('-', ' ') }}
                         </span>
                     </div>
-                    <p class="text-xs text-gray-400 mt-3">{{ auth.permissions?.length || 0 }} permissions assigned</p>
+                    <p class="text-xs text-gray-400 mt-3">{{ $t('{a} permissions assigned', { a: auth.permissions?.length || 0 }) }}</p>
                 </div>
 
                 <!-- Recent Activity -->
                 <div class="bg-white rounded-2xl border border-gray-200 p-5">
-                    <h3 class="text-base font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                    <h3 class="text-base font-semibold text-gray-900 mb-4">{{ $t('Recent Activity') }}</h3>
                     <div v-if="loadingActivity" class="text-center py-4">
                         <div
                             class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto">
                         </div>
                     </div>
                     <div v-else-if="!activity.length" class="text-center py-4">
-                        <p class="text-xs text-gray-400">No recent activity</p>
+                        <p class="text-xs text-gray-400">{{ $t('No recent activity') }}</p>
                     </div>
                     <div v-else class="space-y-3">
                         <div v-for="a in activity" :key="a.id" class="flex gap-3">
@@ -255,11 +255,11 @@
 
                 <!-- Danger zone -->
                 <div class="bg-red-50 rounded-2xl border border-red-200 p-5">
-                    <h3 class="text-base font-semibold text-red-700 mb-2">Danger Zone</h3>
-                    <p class="text-xs text-red-600 mb-3">These actions are irreversible. Please be careful.</p>
+                    <h3 class="text-base font-semibold text-red-700 mb-2">{{ $t('Danger Zone') }}</h3>
+                    <p class="text-xs text-red-600 mb-3">{{ $t('These actions are irreversible. Please be careful.') }}</p>
                     <button @click="confirmLogoutAll"
                         class="w-full px-3 py-2 text-sm font-medium text-red-700 bg-white border border-red-300 rounded-lg hover:bg-red-50">
-                        Logout All Devices
+                        {{ $t('Logout All Devices') }}
                     </button>
                 </div>
 
@@ -271,6 +271,7 @@
 <script setup>
 import { useAuthStore } from '~/stores/auth'
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -354,26 +355,26 @@ const saveProfile = async () => {
     try {
         await api.put('/auth/profile', profileForm)
         await auth.fetchMe()
-        toast.add({ title: 'Profile updated successfully', color: 'success' })
+        toast.add({ title: t('Profile updated successfully'), color: 'success' })
     } catch (err) {
-        toast.add({ title: err?.data?.message || 'Failed to save profile', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Failed to save profile'), color: 'error' })
     } finally { savingProfile.value = false }
 }
 
 const changePassword = async () => {
     passwordErrors.value = {}
     if (passwordForm.password !== passwordForm.password_confirmation) {
-        toast.add({ title: 'Passwords do not match', color: 'error' }); return
+        toast.add({ title: t('Passwords do not match'), color: 'error' }); return
     }
     savingPassword.value = true
     try {
         await api.put('/auth/change-password', passwordForm)
-        toast.add({ title: 'Password updated successfully', color: 'success' })
+        toast.add({ title: t('Password updated successfully'), color: 'success' })
         Object.assign(passwordForm, { current_password: '', password: '', password_confirmation: '' })
     } catch (err) {
         const errs = err?.data?.errors || {}
         passwordErrors.value = Object.fromEntries(Object.entries(errs).map(([k, v]) => [k, v[0]]))
-        toast.add({ title: err?.data?.message || 'Failed to update password', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Failed to update password'), color: 'error' })
     } finally { savingPassword.value = false }
 }
 
@@ -382,16 +383,16 @@ const triggerAvatarUpload = () => avatarInput.value?.click()
 const handleAvatarUpload = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > 2 * 1024 * 1024) { toast.add({ title: 'Image must be under 2MB', color: 'error' }); return }
+    if (file.size > 2 * 1024 * 1024) { toast.add({ title: t('Image must be under 2MB'), color: 'error' }); return }
     uploadingAvatar.value = true
     try {
         const formData = new FormData()
         formData.append('avatar', file)
         await api.upload('/auth/avatar', formData)
         await auth.fetchMe()
-        toast.add({ title: 'Avatar updated', color: 'success' })
+        toast.add({ title: t('Avatar updated'), color: 'success' })
     } catch {
-        toast.add({ title: 'Failed to upload avatar', color: 'error' })
+        toast.add({ title: t('Failed to upload avatar'), color: 'error' })
     } finally { uploadingAvatar.value = false; e.target.value = '' }
 }
 
@@ -410,7 +411,7 @@ const fetchActivity = async () => {
 }
 
 const confirmLogoutAll = async () => {
-    if (!confirm('This will log you out of all devices. Continue?')) return
+    if (!confirm(t('This will log you out of all devices. Continue?'))) return
     await auth.logout()
     navigateTo('/login')
 }

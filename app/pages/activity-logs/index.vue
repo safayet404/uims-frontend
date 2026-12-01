@@ -4,8 +4,8 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Activity Logs</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Track Every action performed in the system</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Activity Logs') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Track Every action performed in the system') }}</p>
             </div>
             <div class="flex items-center gap-2">
                 <!-- Auto refresh toggle -->
@@ -15,10 +15,10 @@
                         <div
                             :class="['absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform', autoRefresh ? 'translate-x-4' : 'translate-x-0.5']" />
                     </div>
-                    <span class="text-xs text-gray-600">Live</span>
+                    <span class="text-xs text-gray-600">{{ $t('Live') }}</span>
                 </label>
                 <button @click="fetchLogs" class="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg"
-                    title="Refresh">
+                    :title="$t('Refresh')">
                     <UIcon name="i-heroicons-arrow-path" :class="['w-4 h-4', loading ? 'animate-spin' : '']" />
                 </button>
             </div>
@@ -27,24 +27,24 @@
         <!-- Stats cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">Today's Activity</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('Today\'s Activity') }}</p>
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_today || 0 }}</p>
-                <p class="text-xs text-gray-400 mt-1">{{ stats.unique_users_today || 0 }} unique users</p>
+                <p class="text-xs text-gray-400 mt-1">{{ $t('{a} unique users', { a: stats.unique_users_today || 0 }) }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">This Week</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('This Week') }}</p>
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_week || 0 }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">Total Logs</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('Total Logs') }}</p>
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_all || 0 }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-2">Top Module Today</p>
+                <p class="text-xs text-gray-400 mb-2">{{ $t('Top Module Today') }}</p>
                 <div class="space-y-1">
                     <div v-for="m in (stats.top_modules || []).slice(0, 3)" :key="m.module"
                         class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-gray-700 capitalize">{{ m.module }}</span>
+                        <span class="text-xs font-medium text-gray-700 capitalize">{{ $t(m.module || '') }}</span>
                         <span class="text-xs text-gray-400">{{ m.count }}</span>
                     </div>
                 </div>
@@ -57,25 +57,25 @@
                 <div class="relative lg:col-span-1">
                     <UIcon name="i-heroicons-magnifying-glass"
                         class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input v-model="filters.search" @input="debouncedFetch" placeholder="Search description..."
+                    <input v-model="filters.search" @input="debouncedFetch" :placeholder="$t('Search description...')"
                         type="search" autocomplete="new-password"
                         class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
                 </div>
                 <select v-model="filters.module" @change="fetchLogs"
                     class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Modules</option>
+                    <option value="">{{ $t('All Modules') }}</option>
                     <option v-for="m in modules" :key="m" :value="m" class="capitalize">{{ m }}</option>
                 </select>
                 <select v-model="filters.action" @change="fetchLogs"
                     class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Actions</option>
-                    <option value="visited">visited</option>
-                    <option value="created">created</option>
-                    <option value="updated">updated</option>
-                    <option value="deleted">deleted</option>
-                    <option value="login">login</option>
-                    <option value="logout">logout</option>
-                    <option value="exported">exported</option>
+                    <option value="">{{ $t('All Actions') }}</option>
+                    <option value="visited">{{ $t('visited') }}</option>
+                    <option value="created">{{ $t('created') }}</option>
+                    <option value="updated">{{ $t('updated') }}</option>
+                    <option value="deleted">{{ $t('deleted') }}</option>
+                    <option value="login">{{ $t('login') }}</option>
+                    <option value="logout">{{ $t('logout') }}</option>
+                    <option value="exported">{{ $t('exported') }}</option>
                 </select>
                 <input v-model="filters.date_from" @change="fetchLogs" type="date"
                     class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700" />
@@ -86,12 +86,11 @@
                 <div class="relative">
                     <UIcon name="i-heroicons-wifi"
                         class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input v-model="filters.ip" @input="debouncedFetch" placeholder="Filter by IP..." type="search"
+                    <input v-model="filters.ip" @input="debouncedFetch" :placeholder="$t('Filter by IP...')" type="search"
                         autocomplete="new-password"
                         class="pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white w-44" />
                 </div>
-                <button v-if="hasFilters" @click="clearFilters" class="text-sm text-gray-500 hover:text-gray-700">Clear
-                    filters</button>
+                <button v-if="hasFilters" @click="clearFilters" class="text-sm text-gray-500 hover:text-gray-700">{{ $t('Clear filters') }}</button>
             </div>
         </div>
 
@@ -100,7 +99,7 @@
             <TableSkeleton v-if="loading" />
             <div v-else-if="!logs.length" class="p-12 text-center">
                 <UIcon name="i-heroicons-clipboard-document-list" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p class="text-gray-500">No activity logs found</p>
+                <p class="text-gray-500">{{ $t('No activity logs found') }}</p>
             </div>
             <div v-else>
                 <table class="w-full">
@@ -108,28 +107,28 @@
                         <tr>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                User</th>
+                                {{ $t('User') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-                                Module</th>
+                                {{ $t('Module') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Action</th>
+                                {{ $t('Action') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                                Description</th>
+                                {{ $t('Description') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">
                                 IP</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">
-                                Browser</th>
+                                {{ $t('Browser') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Time</th>
+                                {{ $t('Time') }}</th>
                             <th
                                 class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Detail</th>
+                                {{ $t('Detail') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -149,13 +148,11 @@
                             </td>
                             <td class="px-4 py-3 hidden sm:table-cell">
                                 <span
-                                    class="inline-flex px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-full capitalize">{{
-                                        log.module }}</span>
+                                    class="inline-flex px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-full capitalize">{{ $t(log.module || '') }}</span>
                             </td>
                             <td class="px-4 py-3">
                                 <span
-                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', actionColor(log.action)]">{{
-                                        log.action }}</span>
+                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', actionColor(log.action)]">{{ $t(log.action || '') }}</span>
                             </td>
                             <td class="px-4 py-3 hidden lg:table-cell">
                                 <p class="text-xs text-gray-600 truncate max-w-xs">{{ log.description }}</p>
@@ -184,8 +181,7 @@
                 <div v-if="pagination.last_page > 1"
                     class="border-t border-gray-100 px-4 py-3 flex items-center justify-between">
                     <p class="text-sm text-gray-500">
-                        Showing {{ (pagination.current_page - 1) * 20 + 1 }}–{{ Math.min(pagination.current_page * 20,
-                            pagination.total) }} of {{ pagination.total }}
+                        {{ $t('Showing {a}–{b} of {c}', { a: (pagination.current_page - 1) * 20 + 1, b: Math.min(pagination.current_page * 20, pagination.total), c: pagination.total }) }}
                     </p>
                     <div class="flex gap-1">
                         <button @click="changePage(pagination.current_page - 1)"
@@ -210,7 +206,7 @@
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
                     @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Log Detail</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Log Detail') }}</h3>
                         <button @click="showDetailModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -231,34 +227,33 @@
                             </div>
                             <div class="ml-auto text-right">
                                 <span
-                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', actionColor(activeLog.action)]">{{
-                                        activeLog.action }}</span>
+                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', actionColor(activeLog.action)]">{{ $t(activeLog.action || '') }}</span>
                             </div>
                         </div>
 
                         <!-- Details grid -->
                         <div class="grid grid-cols-2 gap-3">
                             <div v-for="f in detailFields" :key="f.label" class="bg-gray-50 rounded-lg p-3">
-                                <p class="text-xs text-gray-400 mb-0.5">{{ f.label }}</p>
+                                <p class="text-xs text-gray-400 mb-0.5">{{ $t(f.label) }}</p>
                                 <p class="text-sm font-medium text-gray-900 break-all">{{ f.value || '—' }}</p>
                             </div>
                         </div>
 
                         <!-- Description -->
                         <div class="bg-gray-50 rounded-lg p-3">
-                            <p class="text-xs text-gray-400 mb-0.5">Description</p>
+                            <p class="text-xs text-gray-400 mb-0.5">{{ $t('Description') }}</p>
                             <p class="text-sm text-gray-900">{{ activeLog.description }}</p>
                         </div>
 
                         <!-- Old/New values -->
                         <div v-if="activeLog.old_values || activeLog.new_values" class="space-y-2">
                             <div v-if="activeLog.old_values" class="bg-red-50 rounded-lg p-3">
-                                <p class="text-xs font-medium text-red-600 mb-2">Before</p>
+                                <p class="text-xs font-medium text-red-600 mb-2">{{ $t('Before') }}</p>
                                 <pre
                                     class="text-xs text-red-700 overflow-x-auto whitespace-pre-wrap">{{ JSON.stringify(activeLog.old_values, null, 2) }}</pre>
                             </div>
                             <div v-if="activeLog.new_values" class="bg-green-50 rounded-lg p-3">
-                                <p class="text-xs font-medium text-green-600 mb-2">After</p>
+                                <p class="text-xs font-medium text-green-600 mb-2">{{ $t('After') }}</p>
                                 <pre
                                     class="text-xs text-green-700 overflow-x-auto whitespace-pre-wrap">{{ JSON.stringify(activeLog.new_values, null, 2) }}</pre>
                             </div>
@@ -269,8 +264,7 @@
                             <p class="text-xs text-gray-400 mb-0.5">URL</p>
                             <p class="text-xs font-mono text-gray-700 break-all">
                                 <span
-                                    :class="['inline-flex px-1.5 py-0.5 text-xs font-bold rounded mr-1', methodColor(activeLog.method)]">{{
-                                        activeLog.method }}</span>
+                                    :class="['inline-flex px-1.5 py-0.5 text-xs font-bold rounded mr-1', methodColor(activeLog.method)]">{{ $t(activeLog.method || '') }}</span>
                                 {{ activeLog.url }}
                             </p>
                         </div>
@@ -278,10 +272,10 @@
                     </div>
                     <div class="px-6 py-4 border-t border-gray-100 flex justify-between items-center">
                         <button @click="filterByUser(activeLog)" class="text-sm text-indigo-600 hover:underline">
-                            View all logs for this user →
+                            {{ $t('View all logs for this user →') }}
                         </button>
                         <button @click="showDetailModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Close</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Close') }}</button>
                     </div>
                 </div>
             </div>

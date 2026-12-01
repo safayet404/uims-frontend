@@ -1,6 +1,7 @@
 export const useApi = () => {
   const { $api } = useNuxtApp()
   const toast    = useToast()
+  const { t }    = useLang()
 
   const request = async (endpoint, options = {}) => {
     try {
@@ -12,8 +13,8 @@ export const useApi = () => {
       if (!(err?.response?.status === 403 && method === 'GET')) {
         // Validation errors: show the first actual reason, not the generic "Validation failed."
         const firstError = Object.values(err?.data?.errors || {})[0]?.[0]
-        const msg = firstError || err?.data?.message || err?.message || 'Something went wrong.'
-        toast.add({ title: err?.response?.status === 403 ? 'Not allowed' : 'Error', description: msg, color: 'error' })
+        const msg = firstError || err?.data?.message || err?.message || t('Something went wrong.')
+        toast.add({ title: err?.response?.status === 403 ? t('Not allowed') : t('Error'), description: msg, color: 'error' })
       }
       throw err
     }
