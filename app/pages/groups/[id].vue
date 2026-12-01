@@ -33,11 +33,22 @@
       <div v-if="tab === 'students'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
           <p class="text-sm text-gray-500">Sorted by roll number</p>
-          <div v-if="canManage" class="flex items-center gap-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <div v-if="(canManage || canTake) && activeMembers.length" class="flex items-center gap-1">
+              <span class="text-sm text-gray-500 mr-1">ID cards:</span>
+              <button type="button" :disabled="pdfBusy" class="p-1.5 text-gray-500 hover:text-emerald-700 disabled:opacity-50" aria-label="Download ID cards of all students" title="Download all (PDF, 10 per A4 sheet)" @click="idCardsDownload()">
+                <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" />
+              </button>
+              <button type="button" :disabled="pdfBusy" class="p-1.5 text-gray-500 hover:text-emerald-700 disabled:opacity-50" aria-label="Print ID cards of all students" title="Print all" @click="idCardsPrint()">
+                <UIcon name="i-heroicons-printer" class="w-4 h-4" />
+              </button>
+            </div>
+            <template v-if="canManage">
             <button v-if="can('students.create')" type="button" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline" @click="importOpen = true">
               <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" /> Import from Excel
             </button>
             <button type="button" class="text-sm font-medium text-emerald-700 hover:underline" @click="openAdd">+ Add students</button>
+            </template>
           </div>
         </div>
         <p v-if="!activeMembers.length" class="p-12 text-center text-gray-500">No students yet.</p>
@@ -48,7 +59,7 @@
                 <th class="px-5 py-3 font-medium w-24">Roll</th>
                 <th class="px-5 py-3 font-medium">Student</th>
                 <th v-if="optionalSubjects.length" class="px-5 py-3 font-medium">4th subject</th>
-                <th v-if="canManage" class="px-5 py-3" />
+                <th v-if="canManage || canTake" class="px-5 py-3" />
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -70,8 +81,11 @@
                   </select>
                   <span v-else>{{ m.optional_subject?.name || '—' }}</span>
                 </td>
-                <td v-if="canManage" class="px-5 py-2 text-right">
-                  <button type="button" class="text-xs text-red-600 hover:underline" @click="removeMember(m)">Remove</button>
+                <td v-if="canManage || canTake" class="px-5 py-2 text-right whitespace-nowrap">
+                  <button type="button" :disabled="pdfBusy" class="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-emerald-700 disabled:opacity-50 mr-4" :aria-label="`ID card of ${m.name}`" title="Download this student's ID card" @click="idCardsDownload(m)">
+                    <UIcon name="i-heroicons-identification" class="w-4 h-4" /> ID card
+                  </button>
+                  <button v-if="canManage" type="button" class="text-xs text-red-600 hover:underline" @click="removeMember(m)">Remove</button>
                 </td>
               </tr>
             </tbody>
@@ -320,6 +334,20 @@ const toast = useToast()
 const { can } = usePermission()
 const canManage = computed(() => can('classes.manage'))
 const { isSchool } = useInstitution()
+const pdf = usePdf()
+
+// ID cards (PDF): the whole group, or one student when a member is given
+const pdfBusy = ref(false)
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const idCardsPath = (m, inline) => {
+  const params = new URLSearchParams()
+  if (m) params.set('student_profile_id', m.student_profile_id)
+  if (inline) params.set('inline', '1')
+  return `/student-groups/${group.value.id}/id-cards?${params}`
+}
+const withPdf = async (fn) => { pdfBusy.value = true; try { await fn() } finally { pdfBusy.value = false } }
+const idCardsDownload = m => withPdf(() => pdf.download(idCardsPath(m), `${slug(`id cards ${m ? m.name : group.value.display_name}`)}.pdf`))
+const idCardsPrint = () => withPdf(() => pdf.print(idCardsPath(null, true)))
 
 const group = ref(null)
 const tab = ref(['students', 'subjects', 'routine', 'attendance', 'report', 'fees'].includes(route.query.tab) ? route.query.tab : 'students')

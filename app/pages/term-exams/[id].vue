@@ -203,6 +203,60 @@
             </button>
           </div>
         </div>
+
+        <!-- Admit cards -->
+        <div v-if="tab === 'admit'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
+            <label v-if="roster" class="flex items-center gap-2 text-sm text-gray-700">
+              <input v-model="skipDues" type="checkbox" class="rounded text-emerald-600" :disabled="!withDues">
+              Leave out students with unpaid fees
+              <span class="text-gray-400">({{ withDues }} of {{ roster.length }})</span>
+            </label>
+            <span v-else />
+            <div v-if="roster?.length" class="flex gap-2">
+              <button type="button" :disabled="pdfBusy || !printable" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50" @click="admitDownloadAll">
+                <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" /> Download {{ printable }}
+              </button>
+              <button type="button" :disabled="pdfBusy || !printable" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50" @click="admitPrintAll">
+                <UIcon name="i-heroicons-printer" class="w-4 h-4" /> Print {{ printable }}
+              </button>
+            </div>
+          </div>
+          <p class="px-4 pt-3 text-xs text-gray-500">Two cards per A4 page. Only fees already past their due date count as unpaid.</p>
+          <TableSkeleton v-if="!roster" :rows="5" :cols="4" />
+          <p v-else-if="!roster.length" class="p-12 text-center text-gray-500">No students yet.</p>
+          <table v-else class="w-full text-sm mt-2">
+            <thead>
+              <tr class="text-left text-xs text-gray-500 uppercase tracking-wide bg-gray-50/60">
+                <th class="px-4 py-3 font-medium w-14">Roll</th>
+                <th class="px-4 py-3 font-medium">Student</th>
+                <th class="px-4 py-3 font-medium text-right">Unpaid fees</th>
+                <th class="px-4 py-3 font-medium text-right">Admit card</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="r in roster" :key="r.student_profile_id" :class="skipDues && r.due > 0 ? 'opacity-50' : ''">
+                <td class="px-4 py-2 text-gray-500">{{ r.roll_number }}</td>
+                <td class="px-4 py-2">
+                  <p class="font-medium text-gray-900">{{ r.name }}</p>
+                  <p class="text-xs text-gray-400">{{ r.student_id }}</p>
+                </td>
+                <td class="px-4 py-2 text-right">
+                  <span v-if="r.due > 0" class="font-medium text-red-600">৳{{ r.due.toLocaleString() }}</span>
+                  <span v-else class="text-emerald-700 text-xs">Clear</span>
+                </td>
+                <td class="px-4 py-2 text-right whitespace-nowrap">
+                  <button type="button" :disabled="pdfBusy" class="p-1.5 text-gray-500 hover:text-emerald-700 disabled:opacity-50" :aria-label="`Download admit card of ${r.name}`" title="Download PDF" @click="admitDownloadOne(r)">
+                    <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" />
+                  </button>
+                  <button type="button" :disabled="pdfBusy" class="p-1.5 text-gray-500 hover:text-emerald-700 disabled:opacity-50" :aria-label="`Print admit card of ${r.name}`" title="Print" @click="admitPrintOne(r)">
+                    <UIcon name="i-heroicons-printer" class="w-4 h-4" />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </template>
     </template>
   </div>
@@ -226,7 +280,7 @@ const canManage = computed(() => can('classes.manage'))
 
 const exam = ref(null)
 const groupId = ref(null)
-const tab = ref(route.query.tab === 'results' ? 'results' : 'marks')
+const tab = ref(['results', 'admit'].includes(route.query.tab) ? route.query.tab : 'marks')
 const busy = ref(false)
 
 const sheetSubject = ref(null)
@@ -243,7 +297,7 @@ const published = computed(() => exam.value?.status === 'published')
 const mode = computed(() => exam.value?.mode)
 const group = computed(() => exam.value?.groups.find(g => g.id === groupId.value))
 const canRemark = computed(() => !published.value && !!results.value?.can_write_remarks)
-const tabs = [{ key: 'marks', label: 'Marks entry' }, { key: 'results', label: 'Results & report cards' }]
+const tabs = [{ key: 'marks', label: 'Marks entry' }, { key: 'results', label: 'Results & report cards' }, { key: 'admit', label: 'Admit cards' }]
 
 const isNumber = v => typeof v === 'number' && !Number.isNaN(v)
 const isFail = s => sheet.value && isNumber(s.marks) && s.marks < sheet.value.subject.pass_marks
@@ -283,12 +337,14 @@ const selectGroup = (id) => {
   closeSheet()
   syncQuery()
   if (tab.value === 'results') loadResults()
+  if (tab.value === 'admit') loadRoster()
 }
 
 const setTab = (key) => {
   tab.value = key
   syncQuery()
   if (key === 'results') loadResults()
+  else if (key === 'admit') loadRoster()
   else loadExam()   // refresh the entry progress
 }
 
@@ -362,8 +418,34 @@ const printAll = () => withPdf(() => pdf.print(cardsPath(null, true)))
 const downloadOne = r => withPdf(() => pdf.download(cardsPath(r.student_profile_id), `${slug(`${exam.value.name} ${r.name}`)}.pdf`))
 const printOne = r => withPdf(() => pdf.print(cardsPath(r.student_profile_id, true)))
 
+// Admit cards (PDF)
+const roster = ref(null)
+const skipDues = ref(false)
+const withDues = computed(() => (roster.value || []).filter(r => r.due > 0).length)
+const printable = computed(() => (roster.value?.length || 0) - (skipDues.value ? withDues.value : 0))
+
+const loadRoster = async () => {
+  if (!groupId.value) return
+  roster.value = null
+  try {
+    roster.value = (await api.get(`/term-exams/${exam.value.id}/groups/${groupId.value}/admit-cards/roster`)).data
+  } catch { roster.value = [] }
+}
+const admitPath = (studentId, inline) => {
+  const params = new URLSearchParams()
+  if (studentId) params.set('student_profile_id', studentId)
+  else if (skipDues.value) params.set('skip_dues', '1')
+  if (inline) params.set('inline', '1')
+  return `/term-exams/${exam.value.id}/groups/${groupId.value}/admit-cards?${params}`
+}
+const admitDownloadAll = () => withPdf(() => pdf.download(admitPath(), `${slug(`admit cards ${exam.value.name} ${group.value.display_name}`)}.pdf`))
+const admitPrintAll = () => withPdf(() => pdf.print(admitPath(null, true)))
+const admitDownloadOne = r => withPdf(() => pdf.download(admitPath(r.student_profile_id), `${slug(`admit card ${exam.value.name} ${r.name}`)}.pdf`))
+const admitPrintOne = r => withPdf(() => pdf.print(admitPath(r.student_profile_id, true)))
+
 onMounted(async () => {
   await loadExam()
   if (tab.value === 'results') loadResults()
+  if (tab.value === 'admit') loadRoster()
 })
 </script>
