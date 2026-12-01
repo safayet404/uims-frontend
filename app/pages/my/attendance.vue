@@ -61,7 +61,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['student'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['student', 'guardian'] })
 useUiStore().setPageTitle('My Attendance')
 
 const api = useApi()

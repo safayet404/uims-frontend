@@ -53,6 +53,16 @@
         <div class="flex-1 min-w-0">
           <h1 class="text-lg font-semibold text-gray-900 truncate">{{ $t(ui.pageTitle || '') }}</h1>
         </div>
+        <!-- Guardians: whose portal is shown -->
+        <label v-if="auth.isGuardian && auth.children.length" class="flex items-center gap-1.5 min-w-0">
+          <UIcon name="i-heroicons-user-circle" class="w-5 h-5 shrink-0 text-emerald-600" />
+          <span class="sr-only">{{ $t('Child') }}</span>
+          <select
+            :value="auth.currentChild?.id" class="max-w-44 sm:max-w-64 truncate rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm font-medium text-gray-800"
+            @change="switchChild($event.target.value)">
+            <option v-for="c in auth.children" :key="c.id" :value="c.id">{{ c.name }}{{ c.group ? ` · ${c.group}` : '' }}</option>
+          </select>
+        </label>
         <div class="flex items-center gap-2">
           <button type="button" class="px-2.5 py-1 text-xs font-semibold text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50"
             :title="isBn ? 'Switch to English' : 'বাংলায় দেখুন'" @click="toggleLang">
@@ -112,6 +122,12 @@ const canSee = (item) => {
   return true
 }
 
+// Every portal page loads its data on mount, so a reload shows the other child
+const switchChild = (id) => {
+  auth.selectChild(Number(id))
+  window.location.reload()
+}
+
 const handleLogout = async () => {
   await auth.logout()
   toast.add({ title: t('Logged out'), color: 'success' })
@@ -129,14 +145,14 @@ const navGroups = computed(() => [
   {
     label: t('My Studies'),
     items: [
-      { label: t('My Courses'), to: '/my/courses', icon: 'i-heroicons-book-open', roles: ['student'], only: ['university'] },
-      { label: t('Results'), to: '/my/results', icon: 'i-heroicons-academic-cap', roles: ['student'], only: ['university'] },
-      { label: t('Class Routine'), to: '/my/routine', icon: 'i-heroicons-calendar-days', roles: ['student'], only: ['university'] },
-      { label: isCoaching.value ? t('My Batches') : t('My Class'), to: '/my/class', icon: 'i-heroicons-user-group', roles: ['student'], only: ['school', 'coaching'] },
-      { label: t('Attendance'), to: '/my/attendance', icon: 'i-heroicons-check-circle', roles: ['student'], only: ['school', 'coaching'] },
-      { label: t('Exam Routine'), to: '/my/exam-routine', icon: 'i-heroicons-calendar', roles: ['student'], only: ['school', 'coaching'] },
-      { label: t('Results'), to: '/my/exam-results', icon: 'i-heroicons-academic-cap', roles: ['student'], only: ['school', 'coaching'] },
-      { label: t('My Fees'), to: '/my/fees', icon: 'i-heroicons-banknotes', roles: ['student'] },
+      { label: t('My Courses'), to: '/my/courses', icon: 'i-heroicons-book-open', roles: ['student', 'guardian'], only: ['university'] },
+      { label: t('Results'), to: '/my/results', icon: 'i-heroicons-academic-cap', roles: ['student', 'guardian'], only: ['university'] },
+      { label: t('Class Routine'), to: '/my/routine', icon: 'i-heroicons-calendar-days', roles: ['student', 'guardian'], only: ['university'] },
+      { label: isCoaching.value ? t('My Batches') : t('My Class'), to: '/my/class', icon: 'i-heroicons-user-group', roles: ['student', 'guardian'], only: ['school', 'coaching'] },
+      { label: t('Attendance'), to: '/my/attendance', icon: 'i-heroicons-check-circle', roles: ['student', 'guardian'], only: ['school', 'coaching'] },
+      { label: t('Exam Routine'), to: '/my/exam-routine', icon: 'i-heroicons-calendar', roles: ['student', 'guardian'], only: ['school', 'coaching'] },
+      { label: t('Results'), to: '/my/exam-results', icon: 'i-heroicons-academic-cap', roles: ['student', 'guardian'], only: ['school', 'coaching'] },
+      { label: t('My Fees'), to: '/my/fees', icon: 'i-heroicons-banknotes', roles: ['student', 'guardian'] },
     ]
   },
   {
@@ -158,7 +174,7 @@ const navGroups = computed(() => [
       { label: t('Promotion'), to: '/promotions', icon: 'i-heroicons-arrow-trending-up', permission: 'classes.manage', only: ['school'] },
       { label: t('Batches'), to: '/batches', icon: 'i-heroicons-rectangle-group', permission: 'classes.read', only: ['coaching'] },
       { label: t('Subjects'), to: '/subjects', icon: 'i-heroicons-book-open', permission: 'classes.read', only: ['school', 'coaching'] },
-      { label: isCoaching.value ? t('Tests & Results') : t('Exams & Results'), to: '/term-exams', icon: 'i-heroicons-document-chart-bar', permission: 'grades.read', exceptRoles: ['student'], only: ['school', 'coaching'] },
+      { label: isCoaching.value ? t('Tests & Results') : t('Exams & Results'), to: '/term-exams', icon: 'i-heroicons-document-chart-bar', permission: 'grades.read', exceptRoles: ['student', 'guardian'], only: ['school', 'coaching'] },
       { label: t('Departments'), to: '/departments', icon: 'i-heroicons-building-office', permission: 'departments.read', only: ['university'] },
       { label: t('Programs'), to: '/programs', icon: 'i-heroicons-book-open', permission: 'programs.read', only: ['university'] },
       { label: t('Courses'), to: '/courses', icon: 'i-heroicons-clipboard-document-list', permission: 'courses.read', only: ['university'] },
@@ -168,7 +184,7 @@ const navGroups = computed(() => [
     label: t('Operations'),
     items: [
       { label: t('Enrollments'), to: '/enrollments', icon: 'i-heroicons-pencil-square', permission: 'enrollments.read', only: ['university'] },
-      { label: t('Timetable'), to: '/timetable', icon: 'i-heroicons-calendar', permission: 'timetable.read', exceptRoles: ['student', 'faculty'], only: ['university'] },
+      { label: t('Timetable'), to: '/timetable', icon: 'i-heroicons-calendar', permission: 'timetable.read', exceptRoles: ['student', 'guardian', 'faculty'], only: ['university'] },
       { label: t('Attendance'), to: '/attendance', icon: 'i-heroicons-check-circle', permission: 'attendance.read', exceptRoles: ['faculty'], only: ['university'] },
       { label: t('Exams'), to: '/exams', icon: 'i-heroicons-document-text', permission: 'exams.read', only: ['university'] },
       { label: t('Grades'), to: '/grades', icon: 'i-heroicons-chart-bar', permission: 'grades.read', exceptRoles: ['faculty'], only: ['university'] },

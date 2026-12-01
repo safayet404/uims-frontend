@@ -1,6 +1,6 @@
 <template>
-  <StudentDashboard v-if="auth.isStudent && isUniversity" />
-  <SchoolStudentDashboard v-else-if="auth.isStudent" />
+  <StudentDashboard v-if="auth.isPortalUser && isUniversity" />
+  <SchoolStudentDashboard v-else-if="auth.isPortalUser" />
   <FacultyDashboard v-else-if="auth.isFaculty && isUniversity" />
   <div v-else-if="auth.isFaculty" class="space-y-4">
     <h2 class="text-xl font-bold text-gray-900">{{ greeting }} 👋</h2>
@@ -149,7 +149,7 @@ const quickActions = [
 // get a 403 for that panel only, not for the whole dashboard
 onMounted(() => {
   // Students and faculty get their own dashboards, which load their own data
-  if (auth.isStudent || auth.isFaculty) return
+  if (auth.isPortalUser || auth.isFaculty) return
 
   api.get('/users/stats')
     .then((res) => { if (res?.data) { dashStats.value = res.data; hasStats.value = true } })

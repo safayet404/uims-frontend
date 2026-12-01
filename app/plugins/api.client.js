@@ -21,6 +21,13 @@ export default defineNuxtPlugin(() => {
       if (options.headers instanceof Headers) options.headers.set('Accept-Language', locale.value)
       else options.headers = { ...options.headers, 'Accept-Language': locale.value }
 
+      // Guardians: the child whose portal is shown
+      const child = localStorage.getItem('unicore_student')
+      if (child) {
+        if (options.headers instanceof Headers) options.headers.set('X-Student', child)
+        else options.headers = { ...options.headers, 'X-Student': child }
+      }
+
       // Sign-in pages name the institution; signed-in requests use the user's own
       const code = readInstitutionCode()
       const hasCode = options.headers instanceof Headers ? options.headers.has('X-Institution') : 'X-Institution' in options.headers

@@ -231,6 +231,7 @@
 
     <!-- Monthly fees -->
     <GroupFees v-if="group && tab === 'fees'" :group-id="group.id" />
+    <GuardianLogins v-if="group && tab === 'guardians'" :group="group" />
 
     <!-- Monthly report -->
     <div v-if="group && tab === 'report'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -351,7 +352,7 @@ const idCardsDownload = m => withPdf(() => pdf.download(idCardsPath(m), `${slug(
 const idCardsPrint = () => withPdf(() => pdf.print(idCardsPath(null, true)))
 
 const group = ref(null)
-const tab = ref(['students', 'subjects', 'routine', 'attendance', 'report', 'fees'].includes(route.query.tab) ? route.query.tab : 'students')
+const tab = ref(['students', 'subjects', 'routine', 'attendance', 'report', 'fees', 'guardians'].includes(route.query.tab) ? route.query.tab : 'students')
 const tabs = computed(() => [
   { key: 'students', label: 'Students' },
   { key: 'subjects', label: 'Subjects & teachers' },
@@ -359,6 +360,7 @@ const tabs = computed(() => [
   ...(canTake.value ? [{ key: 'attendance', label: 'Take attendance' }] : []),
   { key: 'report', label: 'Monthly report' },
   ...(can('fees.read') ? [{ key: 'fees', label: 'Fees' }] : []),
+  ...(canManage.value && can('students.edit') ? [{ key: 'guardians', label: 'Guardian logins' }] : []),
 ])
 const teachers = ref([])
 const levels = ref([])

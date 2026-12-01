@@ -8,7 +8,7 @@
           <p class="text-emerald-100 text-sm">{{ term }}</p>
           <h2 class="text-2xl font-bold mt-1">Welcome back, {{ firstName }} 👋</h2>
           <p v-if="data" class="text-emerald-50/90 mt-1 text-sm">
-            {{ data.profile.student_id }} · {{ data.profile.program || data.profile.department }} · {{ data.profile.semester }} semester
+            <template v-if="auth.isGuardian && auth.currentChild">{{ auth.currentChild.name }} · </template>{{ data.profile.student_id }} · {{ data.profile.program || data.profile.department }} · {{ data.profile.semester }} semester
           </p>
           <USkeleton v-else class="h-4 w-64 mt-2 bg-white/20" />
         </div>

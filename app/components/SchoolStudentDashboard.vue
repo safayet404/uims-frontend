@@ -6,6 +6,7 @@
       <div class="relative">
         <h2 class="text-2xl font-bold">{{ $t('Welcome back, {name}', { name: firstName }) }} 👋</h2>
         <p v-if="data" class="text-emerald-50/90 mt-1 text-sm">
+          <template v-if="auth.isGuardian && auth.currentChild">{{ auth.currentChild.name }} · </template>
           <template v-if="data.groups.length">
             <span v-for="(g, i) in data.groups" :key="g.id">{{ i ? ' · ' : '' }}{{ $t(g.display_name) }}<template v-if="g.roll_number">, {{ $t('roll {n}', { n: g.roll_number }) }}</template></span>
           </template>

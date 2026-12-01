@@ -4,6 +4,8 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: import.meta.client ? JSON.parse(localStorage.getItem('unicore_user') || 'null') : null,
     token: import.meta.client ? localStorage.getItem('unicore_token') || null : null,
+    // Guardians: whose portal they are looking at (student profile id)
+    childId: import.meta.client ? Number(localStorage.getItem('unicore_student')) || null : null,
     loading: false,
   }),
 
@@ -30,6 +32,14 @@ export const useAuthStore = defineStore('auth', {
     isAdmin: (state) => state.user?.roles?.includes('admin') || false,
     isFaculty: (state) => state.user?.roles?.includes('faculty') || false,
     isStudent: (state) => state.user?.roles?.includes('student') || false,
+    isGuardian: (state) => state.user?.roles?.includes('guardian') || false,
+    // Sees a student's portal: their own, or as a guardian their chosen child's
+    isPortalUser: (state) => ['student', 'guardian'].some(r => state.user?.roles?.includes(r)),
+    children: (state) => state.user?.children || [],
+    currentChild: (state) => {
+      const children = state.user?.children || []
+      return children.find(c => c.id === state.childId) || children[0] || null
+    },
 
     dashboardRoute: (state) => {
       if (state.user?.is_platform_admin) return '/platform'
@@ -112,9 +122,17 @@ export const useAuthStore = defineStore('auth', {
       useInstitution().useUserInstitution(data.user)
     },
 
+    // Guardians: switch to another child; the API is told with X-Student
+    selectChild(id) {
+      this.childId = id
+      localStorage.setItem('unicore_student', String(id))
+    },
+
     clearAuth() {
       this.token = null
       this.user = null
+      this.childId = null
+      localStorage.removeItem('unicore_student')
       localStorage.removeItem('unicore_token')
       localStorage.removeItem('unicore_user')
     },

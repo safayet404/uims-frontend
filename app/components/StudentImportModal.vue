@@ -180,6 +180,7 @@ const api = useApi()
 const toast = useToast()
 const config = useRuntimeConfig()
 const { t, locale } = useLang()
+const { code } = useInstitution()
 
 const step = ref('choose')
 const file = ref(null)
@@ -266,7 +267,8 @@ const downloadLogins = () => {
 
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const printSlips = () => {
-  const signIn = escapeHtml(window.location.origin)
+  // The link names the institution, so the code is filled in
+  const signIn = escapeHtml(`${window.location.origin}/login${code.value ? `?institution=${code.value}` : ''}`)
   const slips = done.value.filter(s => s.temporary_password).map(s => `
     <div class="slip">
       <p class="group">${escapeHtml(props.group.display_name)} · ${escapeHtml(t('roll {n}', { n: s.roll }))}</p>

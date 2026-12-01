@@ -119,8 +119,8 @@
           </form>
 
           <UForm :schema="schema" :state="form" :validate-on="['input', 'change']" class="mt-8 space-y-5" @submit="handleLogin">
-            <!-- Staff sign in with email; students may also use their student ID -->
-            <UFormField :label="$t('Email or student ID')" name="email" :ui="fieldUi">
+            <!-- Staff sign in with email; students may also use their student ID, guardians their mobile number -->
+            <UFormField :label="$t('Email, student ID or guardian mobile')" name="email" :ui="fieldUi">
               <UInput v-model="form.email" type="text" :placeholder="$t('you@unicore.edu or 260001')" icon="i-heroicons-user"
                 size="xl" autocomplete="username" class="w-full" :ui="inputUi" />
             </UFormField>
@@ -206,7 +206,7 @@ const form = reactive({
 })
 
 const schema = computed(() => z.object({
-  email: z.string().trim().min(1, t('Enter your email or student ID')),
+  email: z.string().trim().min(1, t('Enter your email, student ID or mobile number')),
   password: z.string().min(1, t('Password is required')),
 }))
 
@@ -239,6 +239,7 @@ const roles = {
   'admin': { icon: 'i-heroicons-cog-6-tooth', text: 'Runs the whole system' },
   'faculty': { icon: 'i-heroicons-briefcase', text: 'Grades & attendance' },
   'student': { icon: 'i-heroicons-user', text: 'Courses & results' },
+  'guardian': { icon: 'i-heroicons-users', text: 'Children\'s results & fees' },
   'accountant': { icon: 'i-heroicons-banknotes', text: 'Fees & payments' },
   'librarian': { icon: 'i-heroicons-book-open', text: 'Books & loans' },
   'admission-officer': { icon: 'i-heroicons-inbox-arrow-down', text: 'Applications' },
