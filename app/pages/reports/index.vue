@@ -302,7 +302,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
-const { t } = useLang()
+const { t, locale } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -391,7 +391,7 @@ const downloadPdf = async () => {
         if (reportFilters.year) params.append('year', reportFilters.year)
 
         const res = await fetch(`${config.public.apiBase}/reports/pdf/${activeReport.value}?${params}`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { 'Authorization': `Bearer ${token}`, 'Accept-Language': locale.value },
         })
 
         if (!res.ok) { toast.add({ title: t('PDF export failed'), color: 'error' }); return }
