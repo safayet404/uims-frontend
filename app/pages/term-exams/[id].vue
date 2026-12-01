@@ -28,7 +28,7 @@
     </div>
 
     <p v-if="exam && published" class="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
-      {{ $t('Results are published, so marks and remarks are locked.') }}<span v-if="canManage"> {{ $t('Unpublish to make changes.') }}</span>
+      {{ $t('Results are published, so marks and remarks are locked.') }}{{ canManage ? ` ${$t('Unpublish to make changes.')}` : '' }}
     </p>
 
     <template v-if="exam">
