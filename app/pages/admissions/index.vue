@@ -13,6 +13,8 @@
             </button>
         </div>
 
+        <OnlineAdmissionForm />
+
         <!-- Pipeline stats -->
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div v-for="s in pipeline" :key="s.key" @click="filterByStatus(s.key)"
@@ -88,7 +90,11 @@
                     <tr v-for="a in admissions" :key="a.id" class="hover:bg-gray-50">
                         <td class="px-4 py-3">
                             <div>
-                                <p class="text-sm font-semibold text-gray-900">{{ a.full_name }}</p>
+                                <p class="text-sm font-semibold text-gray-900">
+                                    {{ a.full_name }}
+                                    <span v-if="a.source === 'online'" class="ml-1 rounded-full bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">{{ $t('Online') }}</span>
+                                </p>
+                                <p v-if="a.class_level" class="text-xs text-gray-500">{{ $t(a.class_level.name) }}</p>
                                 <p class="text-xs text-gray-400">{{ a.email }}</p>
                             </div>
                         </td>
@@ -579,6 +585,8 @@ const viewFields = computed(() => !viewingApp.value ? [] : [
     { label: 'Phone', value: viewingApp.value.phone },
     { label: 'Gender', value: viewingApp.value.gender },
     { label: 'DOB', value: viewingApp.value.date_of_birth },
+    { label: 'Class', value: viewingApp.value.class_level?.name },
+    { label: 'Guardian phone', value: viewingApp.value.guardian_phone },
     { label: 'Department', value: viewingApp.value.department?.name },
     { label: 'Program', value: viewingApp.value.program?.code },
     { label: 'Semester', value: viewingApp.value.semester },

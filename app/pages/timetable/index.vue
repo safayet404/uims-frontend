@@ -4,8 +4,8 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Timetable</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Weekly class schedule</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Timetable') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Weekly class schedule') }}</p>
             </div>
             <div class="flex gap-2">
                 <button @click="view = view === 'grid' ? 'list' : 'grid'"
@@ -16,7 +16,7 @@
                 </button>
                 <button @click="openCreate"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Add Slot
+                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Slot') }}
                 </button>
             </div>
         </div>
@@ -25,19 +25,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_slots || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Total Slots</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Total Slots') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-indigo-600">{{ stats.courses_scheduled || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Courses Scheduled</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Courses Scheduled') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-blue-600">{{ stats.rooms_used || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Rooms Used</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Rooms Used') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-green-600">{{ Object.values(timetable).flat().length }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Loaded Slots</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Loaded Slots') }}</p>
             </div>
         </div>
 
@@ -46,21 +46,21 @@
             <div class="flex flex-wrap gap-3">
                 <select v-model="filters.department_id" @change="fetchTimetable"
                     class="w-44 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Departments</option>
+                    <option value="">{{ $t('All Departments') }}</option>
                     <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }} — {{ d.name }}</option>
                 </select>
                 <input v-model="filters.semester" @change="fetchTimetable" autocomplete="new-password"
-                    placeholder="Semester"
+                    :placeholder="$t('Semester')"
                     class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700" />
                 <input v-model="filters.academic_year" @change="fetchTimetable" autocomplete="new-password"
-                    placeholder="Academic Year"
+                    :placeholder="$t('Academic Year')"
                     class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700" />
                 <select v-model="filters.section" @change="fetchTimetable"
                     class="w-28 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Sections</option>
-                    <option value="A">Section A</option>
-                    <option value="B">Section B</option>
-                    <option value="C">Section C</option>
+                    <option value="">{{ $t('All Sections') }}</option>
+                    <option value="A">{{ $t('Section A') }}</option>
+                    <option value="B">{{ $t('Section B') }}</option>
+                    <option value="C">{{ $t('Section C') }}</option>
                 </select>
                 <button @click="fetchTimetable"
                     class="px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
@@ -76,11 +76,11 @@
                 <table class="w-full min-w-225">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-200">
-                            <th class="w-20 px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Time</th>
+                            <th class="w-20 px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Time') }}</th>
                             <th v-for="day in days" :key="day"
                                 :class="['px-3 py-3 text-center text-xs font-semibold uppercase', isToday(day) ? 'text-indigo-600 bg-indigo-50' : 'text-gray-500']">
                                 <div>{{ day }}</div>
-                                <div v-if="isToday(day)" class="text-[10px] text-indigo-400 font-normal">Today</div>
+                                <div v-if="isToday(day)" class="text-[10px] text-indigo-400 font-normal">{{ $t('Today') }}</div>
                             </th>
                         </tr>
                     </thead>
@@ -109,10 +109,9 @@
                 </table>
                 <div v-if="!Object.values(timetable).flat().length" class="p-12 text-center">
                     <UIcon name="i-heroicons-calendar" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p class="text-gray-500 mb-3">No slots scheduled yet</p>
+                    <p class="text-gray-500 mb-3">{{ $t('No slots scheduled yet') }}</p>
                     <button @click="openCreate"
-                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">Add
-                        First Slot</button>
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">{{ $t('Add First Slot') }}</button>
                 </div>
             </div>
         </div>
@@ -122,23 +121,23 @@
             <table class="w-full">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Course</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Course') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                            Day</th>
+                            {{ $t('Day') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Time</th>
+                            {{ $t('Time') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Room</th>
+                            {{ $t('Room') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
-                            Faculty</th>
+                            {{ $t('Faculty') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
-                            Type</th>
-                        <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
+                            {{ $t('Type') }}</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -187,7 +186,7 @@
                         </td>
                     </tr>
                     <tr v-if="!flatSlots.length">
-                        <td colspan="7" class="px-4 py-12 text-center text-gray-400 text-sm">No slots found</td>
+                        <td colspan="7" class="px-4 py-12 text-center text-gray-400 text-sm">{{ $t('No slots found') }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -218,9 +217,9 @@
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showViewModal = false; openEdit(viewingSlot)"
-                            class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100">Edit</button>
+                            class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100">{{ $t('Edit') }}</button>
                         <button @click="showViewModal = false; deleteSlot(viewingSlot)"
-                            class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                            class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100">{{ $t('Delete') }}</button>
                     </div>
                 </div>
             </div>
@@ -243,89 +242,89 @@
                         <input type="text" style="display:none" autocomplete="username" />
                         <div class="grid grid-cols-2 gap-4">
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Course *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Course *') }}</label>
                                 <select v-model="form.course_id" @change="onCourseChange"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select course</option>
+                                    <option value="">{{ $t('Select course') }}</option>
                                     <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}
                                     </option>
                                 </select>
                                 <p v-if="errors.course_id" class="text-red-500 text-xs mt-1">{{ errors.course_id }}</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Department *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Department *') }}</label>
                                 <select v-model="form.department_id"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select department</option>
+                                    <option value="">{{ $t('Select department') }}</option>
                                     <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }}</option>
                                 </select>
                                 <p v-if="errors.department_id" class="text-red-500 text-xs mt-1">{{ errors.department_id
                                     }}</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Faculty</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Faculty') }}</label>
                                 <select v-model="form.faculty_profile_id"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Unassigned</option>
+                                    <option value="">{{ $t('Unassigned') }}</option>
                                     <option v-for="f in allFaculty" :key="f.id" :value="f.id">{{ f.name }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Day *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Day *') }}</label>
                                 <select v-model="form.day_of_week"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
                                     <option v-for="d in days" :key="d" :value="d">{{ d }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Section</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Section') }}</label>
                                 <select v-model="form.section"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">None</option>
+                                    <option value="">{{ $t('None') }}</option>
                                     <option value="A">A</option>
                                     <option value="B">B</option>
                                     <option value="C">C</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Start Time * (HH:MM)</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Start Time * (HH:MM)') }}</label>
                                 <input v-model="form.start_time" autocomplete="new-password" placeholder="08:00"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 font-mono" />
                                 <p v-if="errors.start_time" class="text-red-500 text-xs mt-1">{{ errors.start_time }}
                                 </p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">End Time * (HH:MM)</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('End Time * (HH:MM)') }}</label>
                                 <input v-model="form.end_time" autocomplete="new-password" placeholder="09:30"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 font-mono" />
                                 <p v-if="errors.end_time" class="text-red-500 text-xs mt-1">{{ errors.end_time }}</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Room</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Room') }}</label>
                                 <input v-model="form.room" autocomplete="new-password" placeholder="CSE-101"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Type') }}</label>
                                 <select v-model="form.slot_type"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="lecture">Lecture</option>
-                                    <option value="lab">Lab</option>
-                                    <option value="tutorial">Tutorial</option>
+                                    <option value="lecture">{{ $t('Lecture') }}</option>
+                                    <option value="lab">{{ $t('Lab') }}</option>
+                                    <option value="tutorial">{{ $t('Tutorial') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Semester *</label>
-                                <input v-model="form.semester" autocomplete="new-password" placeholder="Spring 2025"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Semester *') }}</label>
+                                <input v-model="form.semester" autocomplete="new-password" :placeholder="$t('Spring 2025')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Academic Year *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Academic Year *') }}</label>
                                 <input v-model="form.academic_year" autocomplete="new-password" placeholder="2024-2025"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Color</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Color') }}</label>
                                 <div class="flex gap-2 flex-wrap">
                                     <button v-for="c in colorOptions" :key="c" @click="form.color = c"
                                         :class="['w-7 h-7 rounded-full border-2 transition-transform', form.color === c ? 'border-gray-800 scale-110' : 'border-transparent']"
@@ -343,7 +342,7 @@
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleSubmit" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                             {{ saving ? 'Saving...' : (editingSlot ? 'Save Changes' : 'Add Slot') }}
@@ -358,6 +357,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -452,7 +452,7 @@ const onCourseChange = () => {
 
 const openCreate = () => {
     editingSlot.value = null; errors.value = {}; conflictError.value = ''
-    Object.assign(form, { course_id: '', department_id: filters.department_id || '', faculty_profile_id: '', day_of_week: 'Monday', start_time: '08:00', end_time: '09:30', room: '', building: '', section: filters.section || '', slot_type: 'lecture', semester: filters.semester || 'Spring 2025', academic_year: filters.academic_year || '2024-2025', color: '#6366f1' })
+    Object.assign(form, { course_id: '', department_id: filters.department_id || '', faculty_profile_id: '', day_of_week: 'Monday', start_time: '08:00', end_time: '09:30', room: '', building: '', section: filters.section || '', slot_type: 'lecture', semester: filters.semester || t('Spring 2025'), academic_year: filters.academic_year || '2024-2025', color: '#6366f1' })
     showModal.value = true
 }
 
@@ -490,10 +490,10 @@ const deleteSlot = async (s) => {
     if (!confirm(`Delete ${s.course?.code} slot on ${s.day_of_week}?`)) return
     try {
         await api.delete(`/timetable/${s.id}`)
-        toast.add({ title: 'Slot deleted', color: 'success' })
+        toast.add({ title: t('Slot deleted'), color: 'success' })
         fetchTimetable(); fetchStats()
     } catch (err) {
-        toast.add({ title: err?.data?.message || 'Failed to delete slot', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Failed to delete slot'), color: 'error' })
     }
 }
 

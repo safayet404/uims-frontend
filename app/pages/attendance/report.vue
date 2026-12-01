@@ -53,7 +53,7 @@
                 </div>
                 <div>
                     <p class="text-2xl font-bold text-red-700">{{ dangerCount }}</p>
-                    <p class="text-xs text-gray-500">&lt;60% (Danger)</p>
+                    <p class="text-xs text-gray-500">{{ $t('<60% (Danger)') }}</p>
                 </div>
             </div>
         </div>

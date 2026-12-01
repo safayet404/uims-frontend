@@ -365,6 +365,12 @@
                         </button>
                     </div>
                     <div class="p-6 space-y-5">
+                        <!-- Photo for the ID and admit cards -->
+                        <ImageUpload
+                            v-if="auth.hasPermission('users.edit') && viewingStudent.user_id" round field="avatar"
+                            :url="viewingStudent.avatar_url" :label="$t('Photo (on the ID and admit cards)')"
+                            :endpoint="`/users/${viewingStudent.user_id}/avatar`"
+                            @changed="url => { viewingStudent.avatar_url = url; fetchStudents() }" />
                         <!-- Header -->
                         <div class="flex items-center gap-4">
                             <img :src="viewingStudent.avatar_url" :alt="viewingStudent.name"
@@ -523,6 +529,7 @@ const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
+const auth = useAuthStore()
 const ui = useUiStore()
 const { isUniversity } = useInstitution()
 const api = useApi()
@@ -739,7 +746,7 @@ const handleExport = async () => {
     try {
         const token = localStorage.getItem('unicore_token')
         const config = useRuntimeConfig()
-        const res = await fetch(`${config.public.apiBase}/students/export`, { headers: { Authorization: `Bearer ${token}` } })
+        const res = await fetch(`${config.public.apiBase}/students/export`, { headers: { Authorization: `Bearer ${token}`, 'Accept-Language': useLang().locale.value } })
         const blob = await res.blob()
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a'); a.href = url; a.download = `students-${new Date().toISOString().slice(0, 10)}.xlsx`; a.click()

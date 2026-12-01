@@ -30,8 +30,6 @@ export default defineNuxtConfig({
       // Institution code this frontend opens with when the browser has none yet
       // (NUXT_PUBLIC_INSTITUTION, e.g. demo-school); links may also pass ?institution=
       institution: process.env.NUXT_PUBLIC_INSTITUTION || '',
-      // Set NUXT_PUBLIC_AVATAR_UPLOADS=false where the backend has no writable disk (Vercel)
-      avatarUploads: process.env.NUXT_PUBLIC_AVATAR_UPLOADS !== 'false',
       // Interface language until the user picks one: 'en' or 'bn' (NUXT_PUBLIC_DEFAULT_LOCALE)
       defaultLocale: process.env.NUXT_PUBLIC_DEFAULT_LOCALE || 'en',
     }

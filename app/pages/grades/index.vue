@@ -3,8 +3,8 @@
 
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Grades</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Enter and publish course grades</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Grades') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Enter and publish course grades') }}</p>
             </div>
         </div>
 
@@ -12,19 +12,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Total Grades</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Total Grades') }}</p>
             </div>
             <div class="bg-green-50 rounded-xl border border-green-200 p-4">
                 <p class="text-2xl font-bold text-green-600">{{ stats.published || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Published</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Published') }}</p>
             </div>
             <div class="bg-yellow-50 rounded-xl border border-yellow-200 p-4">
                 <p class="text-2xl font-bold text-yellow-600">{{ stats.pending || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Pending</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Pending') }}</p>
             </div>
             <div class="bg-indigo-50 rounded-xl border border-indigo-200 p-4">
                 <p class="text-2xl font-bold text-indigo-600">{{ stats.avg_gpa || '0.00' }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Avg GPA</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Avg GPA') }}</p>
             </div>
         </div>
 
@@ -32,27 +32,27 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <div class="flex flex-wrap gap-3 items-end">
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1">Course *</label>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Course *') }}</label>
                     <select v-model="gradeForm.course_id"
                         class="w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                        <option value="">Select course</option>
+                        <option value="">{{ $t('Select course') }}</option>
                         <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1">Semester</label>
-                    <input v-model="gradeForm.semester" autocomplete="new-password" placeholder="Spring 2025"
+                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Semester') }}</label>
+                    <input v-model="gradeForm.semester" autocomplete="new-password" :placeholder="$t('Spring 2025')"
                         class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1">Academic Year</label>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Academic Year') }}</label>
                     <input v-model="gradeForm.academic_year" autocomplete="new-password" placeholder="2024-2025"
                         class="w-32 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                 </div>
                 <button @click="loadGrades" :disabled="!gradeForm.course_id || loadingGrades"
                     class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                     <UIcon name="i-heroicons-magnifying-glass" class="w-4 h-4" />
-                    Load Students
+                    {{ $t('Load Students') }}
                 </button>
             </div>
         </div>
@@ -62,7 +62,7 @@
             class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="flex items-center justify-between px-6 py-3 bg-gray-50 border-b border-gray-100">
                 <div class="text-sm text-gray-600">
-                    <span class="font-medium">{{ gradeStudents.length }}</span> students ·
+                    <span class="font-medium">{{ gradeStudents.length }}</span> {{ $t('students ·') }}
                     <span class="text-green-600 font-medium">{{ publishedCount }} published</span>
                 </div>
                 <div class="flex gap-2">
@@ -82,15 +82,15 @@
                 <thead class="border-b border-gray-100">
                     <tr>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">#</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Student</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Student') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                            Student ID</th>
-                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Marks (0–100)
+                            {{ $t('Student ID') }}</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Marks (0–100)') }}
                         </th>
-                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Grade</th>
-                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">GPA</th>
-                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Status</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Grade') }}</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('GPA') }}</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">{{ $t('Status') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
@@ -133,7 +133,7 @@
 
         <!-- Grade distribution -->
         <div v-if="stats.by_grade?.length" class="bg-white rounded-xl border border-gray-200 p-5">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4">Grade Distribution (Published)</h3>
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">{{ $t('Grade Distribution (Published)') }}</h3>
             <div class="flex flex-wrap gap-3">
                 <div v-for="g in stats.by_grade" :key="g.grade_letter"
                     class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
@@ -149,6 +149,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -220,17 +221,17 @@ const saveGrades = async () => {
                 remarks: s.remarks || null,
             })),
         })
-        toast.add({ title: 'Grades saved', color: 'success' })
+        toast.add({ title: t('Grades saved'), color: 'success' })
         loadGrades(); fetchStats()
     } finally { saving.value = false }
 }
 
 const publishGrades = async () => {
-    if (!confirm('Publish all grades for this course? Students will be able to see them.')) return
+    if (!confirm(t('Publish all grades for this course? Students will be able to see them.'))) return
     publishing.value = true
     try {
         const res = await api.post('/grades/publish', { course_id: gradeForm.course_id, semester: gradeForm.semester, academic_year: gradeForm.academic_year })
-        toast.add({ title: res.message || 'Grades published', color: 'success' })
+        toast.add({ title: res.message || t('Grades published'), color: 'success' })
         loadGrades(); fetchStats()
     } finally { publishing.value = false }
 }

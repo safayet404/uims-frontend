@@ -35,6 +35,12 @@
                         <p class="text-xs text-gray-500 mt-0.5">{{ $t('Basic university information') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
+                        <!-- Logo: on the sign-in page, the sidebar and every PDF -->
+                        <ImageUpload
+                            v-if="auth.hasPermission('settings.edit')" :url="logoUrl" :label="$t('Logo')"
+                            endpoint="/settings/logo" remove-endpoint="/settings/logo"
+                            :hint="$t('Shown on the sign-in page, the menu, report cards, admit and ID cards and receipts. PNG with a clear background looks best.')"
+                            @changed="setLogo" />
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div v-for="key in generalKeys" :key="key">
                                 <label class="block text-xs font-medium text-gray-600 mb-1">{{ getLabel('general', key)
@@ -240,6 +246,15 @@ const api = useApi()
 const toast = useToast()
 
 ui.setPageTitle('Settings')
+
+// The institution's logo (also in the sign-in config and the signed-in user)
+const auth = useAuthStore()
+const { config: appConfig } = useInstitution()
+const logoUrl = computed(() => appConfig.value.institution?.logo_url || null)
+const setLogo = (url) => {
+    appConfig.value = { ...appConfig.value, institution: { ...appConfig.value.institution, logo_url: url } }
+    if (auth.user?.institution) auth.updateUser({ institution: { ...auth.user.institution, logo_url: url } })
+}
 
 const loading = ref(false)
 const saving = ref('')

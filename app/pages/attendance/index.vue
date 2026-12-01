@@ -3,17 +3,17 @@
 
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Attendance</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Mark and manage student attendance</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Attendance') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Mark and manage student attendance') }}</p>
             </div>
             <div class="flex gap-2">
                 <NuxtLink to="/attendance/report"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                    <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" /> Reports
+                    <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" /> {{ $t('Reports') }}
                 </NuxtLink>
                 <button @click="showMarkModal = true"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Mark Attendance
+                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Mark Attendance') }}
                 </button>
             </div>
         </div>
@@ -22,19 +22,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_sessions || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Total Sessions</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Total Sessions') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-2xl font-bold text-indigo-600">{{ stats.today_sessions || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Today's Sessions</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Today\'s Sessions') }}</p>
             </div>
             <div class="bg-green-50 rounded-xl border border-green-200 p-4">
                 <p class="text-2xl font-bold text-green-600">{{ stats.present_today || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Present Today</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Present Today') }}</p>
             </div>
             <div class="bg-red-50 rounded-xl border border-red-200 p-4">
                 <p class="text-2xl font-bold text-red-600">{{ stats.absent_today || 0 }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">Absent Today</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t('Absent Today') }}</p>
             </div>
         </div>
 
@@ -43,7 +43,7 @@
             <div class="flex flex-wrap gap-3">
                 <select v-model="filters.course_id" @change="fetchSessions"
                     class="w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">All Courses</option>
+                    <option value="">{{ $t('All Courses') }}</option>
                     <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</option>
                 </select>
                 <input v-model="filters.date_from" @change="fetchSessions" type="date"
@@ -51,7 +51,7 @@
                 <input v-model="filters.date_to" @change="fetchSessions" type="date"
                     class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700" />
                 <button v-if="filters.course_id || filters.date_from" @click="clearFilters"
-                    class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">Clear</button>
+                    class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">{{ $t('Clear') }}</button>
             </div>
         </div>
 
@@ -60,29 +60,28 @@
             <TableSkeleton v-if="loading" />
             <div v-else-if="!sessions.length" class="p-12 text-center">
                 <UIcon name="i-heroicons-check-circle" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p class="text-gray-500 mb-3">No attendance sessions yet</p>
+                <p class="text-gray-500 mb-3">{{ $t('No attendance sessions yet') }}</p>
                 <button @click="showMarkModal = true"
-                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">Mark
-                    First Attendance</button>
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">{{ $t('Mark First Attendance') }}</button>
             </div>
             <table v-else class="w-full">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Date') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                            Course</th>
+                            {{ $t('Course') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Topic</th>
+                            {{ $t('Topic') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Students</th>
+                            {{ $t('Students') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
-                            Taken By</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                        <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Action</th>
+                            {{ $t('Taken By') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Status') }}</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -100,7 +99,7 @@
                         </td>
                         <td class="px-4 py-3 hidden md:table-cell">
                             <span class="text-sm font-medium text-gray-900">{{ s.records_count }}</span>
-                            <span class="text-xs text-gray-400"> students</span>
+                            <span class="text-xs text-gray-400"> {{ $t('students') }}</span>
                         </td>
                         <td class="px-4 py-3 hidden lg:table-cell">
                             <span class="text-xs text-gray-600">{{ s.taken_by }}</span>
@@ -145,7 +144,7 @@
 
                     <!-- Header -->
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-                        <h3 class="text-lg font-semibold text-gray-900">Mark Attendance</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Mark Attendance') }}</h3>
                         <button @click="closeMarkModal"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -156,34 +155,34 @@
                     <div class="px-6 py-4 border-b border-gray-100 shrink-0 bg-gray-50">
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Course *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Course *') }}</label>
                                 <select v-model="markForm.course_id" @change="loadStudents"
                                     class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">Select course</option>
+                                    <option value="">{{ $t('Select course') }}</option>
                                     <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Date *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Date *') }}</label>
                                 <input v-model="markForm.date" @change="loadStudents" type="date"
                                     class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Semester *</label>
-                                <input v-model="markForm.semester" autocomplete="new-password" placeholder="Spring 2025"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Semester *') }}</label>
+                                <input v-model="markForm.semester" autocomplete="new-password" :placeholder="$t('Spring 2025')"
                                     class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Academic Year *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Academic Year *') }}</label>
                                 <input v-model="markForm.academic_year" autocomplete="new-password"
                                     placeholder="2024-2025"
                                     class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                         </div>
                         <div class="mt-3">
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Topic (optional)</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Topic (optional)') }}</label>
                             <input v-model="markForm.topic" autocomplete="new-password"
-                                placeholder="Today's class topic..."
+                                :placeholder="$t('Today\'s class topic...')"
                                 class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                     </div>
@@ -206,11 +205,9 @@
                                     students</span>
                                 <div class="flex gap-2 ml-auto">
                                     <button @click="markAll('present')"
-                                        class="px-3 py-1 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">All
-                                        Present</button>
+                                        class="px-3 py-1 text-xs font-medium text-green-700 bg-green-100 rounded-lg hover:bg-green-200">{{ $t('All Present') }}</button>
                                     <button @click="markAll('absent')"
-                                        class="px-3 py-1 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">All
-                                        Absent</button>
+                                        class="px-3 py-1 text-xs font-medium text-red-700 bg-red-100 rounded-lg hover:bg-red-200">{{ $t('All Absent') }}</button>
                                 </div>
                                 <div class="flex gap-3 text-xs text-gray-500">
                                     <span class="text-green-600 font-medium">Present: {{ presentCount }}</span>
@@ -249,7 +246,7 @@
                     <div v-if="markStudents.length"
                         class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100 shrink-0">
                         <button @click="closeMarkModal"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="saveAttendance(false)" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
                             {{ saving ? 'Saving...' : 'Save Draft' }}
@@ -268,6 +265,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -335,7 +333,7 @@ const setStatus = (student, status) => { student.status = status }
 const markAll = (status) => { markStudents.value.forEach(s => s.status = status) }
 
 const saveAttendance = async (finalize) => {
-    if (!markForm.course_id || !markForm.date) { toast.add({ title: 'Select course and date', color: 'error' }); return }
+    if (!markForm.course_id || !markForm.date) { toast.add({ title: t('Select course and date'), color: 'error' }); return }
     saving.value = true
     try {
         const res = await api.post('/attendance/mark', {

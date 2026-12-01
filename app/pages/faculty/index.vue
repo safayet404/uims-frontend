@@ -671,7 +671,7 @@ const handleExport = async () => {
     try {
         const token = localStorage.getItem('unicore_token')
         const config = useRuntimeConfig()
-        const res = await fetch(`${config.public.apiBase}/faculty/export`, { headers: { Authorization: `Bearer ${token}` } })
+        const res = await fetch(`${config.public.apiBase}/faculty/export`, { headers: { Authorization: `Bearer ${token}`, 'Accept-Language': useLang().locale.value } })
         const blob = await res.blob()
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a'); a.href = url; a.download = `faculty-${new Date().toISOString().slice(0, 10)}.xlsx`; a.click()

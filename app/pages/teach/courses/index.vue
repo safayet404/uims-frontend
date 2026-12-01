@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-gray-900">My Classes</h2>
+      <h2 class="text-xl font-bold text-gray-900">{{ $t('My Classes') }}</h2>
       <p class="text-sm text-gray-500 mt-1">{{ termLabel }}</p>
     </div>
 
@@ -11,7 +11,7 @@
 
     <div v-else-if="!courses.length" class="bg-white rounded-xl border border-gray-200 p-12 text-center">
       <UIcon name="i-heroicons-academic-cap" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-      <p class="text-gray-500">No courses are assigned to you this semester.</p>
+      <p class="text-gray-500">{{ $t('No courses are assigned to you this semester.') }}</p>
     </div>
 
     <div v-else class="grid md:grid-cols-2 gap-4">
@@ -27,15 +27,15 @@
         </div>
         <dl class="grid grid-cols-3 gap-3 mt-5 text-center">
           <div class="rounded-lg bg-gray-50 py-2">
-            <dt class="text-xs text-gray-500">Students</dt>
+            <dt class="text-xs text-gray-500">{{ $t('Students') }}</dt>
             <dd class="text-lg font-bold text-gray-900">{{ c.students }}</dd>
           </div>
           <div class="rounded-lg bg-gray-50 py-2">
-            <dt class="text-xs text-gray-500">Classes</dt>
+            <dt class="text-xs text-gray-500">{{ $t('Classes') }}</dt>
             <dd class="text-lg font-bold text-gray-900">{{ c.sessions_held }}</dd>
           </div>
           <div class="rounded-lg bg-gray-50 py-2">
-            <dt class="text-xs text-gray-500">Attendance</dt>
+            <dt class="text-xs text-gray-500">{{ $t('Attendance') }}</dt>
             <dd :class="['text-lg font-bold', attendanceTone(c.attendance_percent).text]">{{ c.attendance_percent !== null ? `${c.attendance_percent}%` : '—' }}</dd>
           </div>
         </dl>

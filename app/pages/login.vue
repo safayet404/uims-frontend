@@ -101,7 +101,8 @@
 
           <!-- Which institution: its code, shown or typed -->
           <div v-if="config.institution && !editingCode" class="mt-6 flex items-center gap-3 rounded-xl bg-emerald-50/70 px-4 py-3 ring-1 ring-emerald-100">
-            <UIcon name="i-heroicons-building-office-2" class="w-5 h-5 shrink-0 text-emerald-700" />
+            <img v-if="config.institution.logo_url" :src="config.institution.logo_url" alt="" class="w-10 h-10 object-contain shrink-0">
+            <UIcon v-else name="i-heroicons-building-office-2" class="w-5 h-5 shrink-0 text-emerald-700" />
             <div class="min-w-0 flex-1">
               <p class="text-sm font-semibold text-gray-900 truncate">{{ config.institution.name }}</p>
               <p class="text-xs text-gray-500">{{ $t('Institution code') }}: <span class="font-mono">{{ config.institution.slug }}</span></p>

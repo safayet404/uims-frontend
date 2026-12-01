@@ -4,7 +4,8 @@
     <aside
       :class="['fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-gray-200 transition-all duration-300', ui.sidebarCollapsed ? 'w-16' : 'w-64', ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0']">
       <div class="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
-        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shrink-0">
+        <img v-if="institutionLogo" :src="institutionLogo" alt="" class="w-8 h-8 object-contain shrink-0">
+        <div v-else class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shrink-0">
           <UIcon name="i-heroicons-academic-cap" class="text-white w-5 h-5" />
         </div>
         <div v-if="!ui.sidebarCollapsed" class="min-w-0">
@@ -83,6 +84,14 @@
         {{ $t('You are exploring a read-only demo. Saving, editing and deleting are disabled.') }}
       </div>
 
+      <!-- Admins: the payment to the platform is due or late -->
+      <div v-if="subscriptionWarning" :class="['border-b px-6 py-2 text-sm flex items-center gap-2', subscriptionWarning.tone]">
+        <UIcon name="i-heroicons-exclamation-triangle" class="w-4 h-4 shrink-0" />
+        {{ subscriptionWarning.text }}
+      </div>
+
+      <NoticeBar v-if="!auth.isPlatformAdmin && auth.hasPermission('notifications.read')" />
+
       <main class="flex-1 p-6">
         <slot />
       </main>
@@ -105,7 +114,17 @@ const toast = useToast()
 
 const isActive = (path) => route.path.startsWith(path)
 
-const { type: institutionType, isCoaching, terms, name: institutionName, platformName } = useInstitution()
+const subscriptionWarning = computed(() => {
+  const sub = auth.user?.subscription
+  if (!sub || !['due_soon', 'grace', 'expired'].includes(sub.state)) return null
+  const day = d => new Date(d).toLocaleDateString(isBn.value ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  if (sub.state === 'due_soon') return { tone: 'bg-amber-50 border-amber-200 text-amber-800', text: t('Your subscription is paid until {date}. Please renew it in time.', { date: day(sub.paid_until) }) }
+  if (sub.state === 'grace' && sub.locks_on) return { tone: 'bg-red-50 border-red-200 text-red-800', text: t('Your subscription ended on {date}. Sign-in stops after {lock} unless it is renewed.', { date: day(sub.paid_until), lock: day(sub.locks_on) }) }
+  return { tone: 'bg-red-50 border-red-200 text-red-800', text: t('Your subscription ended on {date}. Please renew it.', { date: day(sub.paid_until) }) }
+})
+
+const { type: institutionType, isCoaching, terms, name: institutionName, platformName, config: appConfig } = useInstitution()
+const institutionLogo = computed(() => (auth.isPlatformAdmin ? null : appConfig.value.institution?.logo_url))
 const { t, isBn, toggle: toggleLang } = useLang()
 
 const canSee = (item) => {
@@ -121,6 +140,17 @@ const canSee = (item) => {
   if (item.permission) return auth.hasPermission(item.permission)
   return true
 }
+
+// Fresh account facts once per page load: payment state, logo, a guardian's children
+const { useUserInstitution } = useInstitution()
+onMounted(async () => {
+  if (!auth.isAuthenticated) return
+  try {
+    const data = await useNuxtApp().$api('/auth/me')
+    auth.updateUser(data.user)
+    useUserInstitution(data.user)
+  } catch { /* signed out or offline: the API plugin handles it */ }
+})
 
 // Every portal page loads its data on mount, so a reload shows the other child
 const switchChild = (id) => {
@@ -195,11 +225,13 @@ const navGroups = computed(() => [
     items: [
       { label: t('Monthly Fees'), to: '/monthly-fees', icon: 'i-heroicons-calendar-days', permission: 'fees.read', only: ['school', 'coaching'] },
       { label: t('Fee Management'), to: '/fees', icon: 'i-heroicons-banknotes', permission: 'fees.read' },
+      { label: t('Income & Expenses'), to: '/accounts', icon: 'i-heroicons-calculator', permission: 'accounts.read' },
     ]
   },
   {
     label: t('Services'),
     items: [
+      { label: t('Notices'), to: '/notices', icon: 'i-heroicons-megaphone', permission: 'notifications.read' },
       { label: t('Admissions'), to: '/admissions', icon: 'i-heroicons-inbox-arrow-down', permission: 'admissions.read' },
       { label: t('Library'), to: '/library', icon: 'i-heroicons-book-open', permission: 'library.read' },
       { label: t('Emails'), to: '/communications', icon: 'i-heroicons-envelope', permission: 'communications.send' },
