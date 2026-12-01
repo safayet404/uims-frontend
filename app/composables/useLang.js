@@ -43,5 +43,15 @@ export const useLang = () => {
   }
   const toggle = () => setLocale(isBn.value ? 'en' : 'bn')
 
-  return { locale, isBn, t, setLocale, toggle }
+  // "10:00" → "10:00 AM", or in Bangla "সকাল ১০:০০" (same words as the printed admit cards)
+  const formatTime = (time) => {
+    if (!time) return ''
+    const [h, m] = time.split(':').map(Number)
+    if (!isBn.value) return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    const part = h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : 'সন্ধ্যা'
+    const digits = s => s.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d])
+    return `${part} ${digits(`${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`)}`
+  }
+
+  return { locale, isBn, t, setLocale, toggle, formatTime }
 }

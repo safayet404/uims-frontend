@@ -69,6 +69,19 @@
       </NuxtLink>
     </div>
 
+    <!-- Next exam paper -->
+    <NuxtLink v-if="data?.next_paper" to="/my/exam-routine"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 hover:border-amber-300 transition-colors">
+      <UIcon name="i-heroicons-calendar" class="w-6 h-6 text-amber-600 shrink-0" />
+      <div class="flex-1 min-w-48">
+        <p class="text-sm text-amber-800">{{ $t('Next exam') }} · {{ $t(data.next_paper.exam) }}</p>
+        <p class="font-semibold text-gray-900">
+          {{ data.next_paper.subject }} — {{ data.next_paper.date === todayIso ? $t('Today') : longDate(data.next_paper.date) }}<span v-if="data.next_paper.start">, {{ clock(data.next_paper.start) }}</span>
+        </p>
+      </div>
+      <span class="text-sm font-medium text-amber-800">{{ $t('Full routine') }} →</span>
+    </NuxtLink>
+
     <!-- Class info -->
     <div v-if="data?.groups.length" class="grid md:grid-cols-2 gap-4">
       <NuxtLink v-for="g in data.groups" :key="g.id" to="/my/class" class="bg-white rounded-xl border border-gray-200 p-5 hover:border-emerald-300 transition-colors">
@@ -101,6 +114,10 @@ const month = computed(() => data.value?.attendance.month || { percent: null, pr
 const latest = computed(() => data.value?.latest_result)
 const { isBn } = useLang()
 const fmt = d => new Date(`${d}T00:00:00`).toLocaleDateString(isBn.value ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short' })
+const longDate = d => new Date(`${d}T00:00:00`).toLocaleDateString(isBn.value ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+const { formatTime: clock } = useLang()
+const now = new Date()
+const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
 const TODAY = {
   present: { label: 'Present', class: 'text-emerald-700', hint: 'Marked by your class teacher' },

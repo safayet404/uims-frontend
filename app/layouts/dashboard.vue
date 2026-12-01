@@ -127,6 +127,7 @@ const navGroups = computed(() => [
       { label: t('Class Routine'), to: '/my/routine', icon: 'i-heroicons-calendar-days', roles: ['student'], only: ['university'] },
       { label: isCoaching.value ? t('My Batches') : t('My Class'), to: '/my/class', icon: 'i-heroicons-user-group', roles: ['student'], only: ['school', 'coaching'] },
       { label: t('Attendance'), to: '/my/attendance', icon: 'i-heroicons-check-circle', roles: ['student'], only: ['school', 'coaching'] },
+      { label: t('Exam Routine'), to: '/my/exam-routine', icon: 'i-heroicons-calendar', roles: ['student'], only: ['school', 'coaching'] },
       { label: t('Results'), to: '/my/exam-results', icon: 'i-heroicons-academic-cap', roles: ['student'], only: ['school', 'coaching'] },
       { label: t('My Fees'), to: '/my/fees', icon: 'i-heroicons-banknotes', roles: ['student'] },
     ]
