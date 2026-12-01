@@ -12,7 +12,8 @@ html {
 }
 
 body {
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    /* Inter has no Bangla letters: those fall through to Hind Siliguri */
+    font-family: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
     background-color: #f9fafb;
     color: #111827;
 }

@@ -1,13 +1,14 @@
 // Shared formatting for the student/faculty portals
 export const useAcademicFormat = () => {
+  const { t } = useLang()
   const money = value => `৳${Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
   // Most universities require 75% attendance to sit the final exam
   const attendanceTone = (percent) => {
-    if (percent === null || percent === undefined) return { text: 'text-gray-400', bar: 'bg-gray-200', label: 'No classes yet' }
-    if (percent >= 85) return { text: 'text-emerald-600', bar: 'bg-emerald-500', label: 'Good standing' }
-    if (percent >= 75) return { text: 'text-amber-600', bar: 'bg-amber-500', label: 'Close to the limit' }
-    return { text: 'text-red-600', bar: 'bg-red-500', label: 'Below 75% requirement' }
+    if (percent === null || percent === undefined) return { text: 'text-gray-400', bar: 'bg-gray-200', label: t('No classes yet') }
+    if (percent >= 85) return { text: 'text-emerald-600', bar: 'bg-emerald-500', label: t('Good standing') }
+    if (percent >= 75) return { text: 'text-amber-600', bar: 'bg-amber-500', label: t('Close to the limit') }
+    return { text: 'text-red-600', bar: 'bg-red-500', label: t('Below 75% requirement') }
   }
 
   const gradeTone = (letter) => {

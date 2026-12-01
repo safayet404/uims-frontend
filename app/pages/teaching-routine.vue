@@ -2,15 +2,15 @@
   <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-xl font-bold text-gray-900">My Routine</h2>
-        <p class="text-sm text-gray-500 mt-1">Your classes this week{{ routine?.academic_year ? ` · ${routine.academic_year}` : '' }}</p>
+        <h2 class="text-xl font-bold text-gray-900">{{ $t('My Routine') }}</h2>
+        <p class="text-sm text-gray-500 mt-1">{{ $t('Your classes this week') }}{{ routine?.academic_year ? ` · ${routine.academic_year}` : '' }}</p>
       </div>
       <div v-if="routine" class="flex gap-2">
-        <select v-if="routine.years.length > 1" v-model="year" class="rounded-lg border border-gray-200 px-2 py-1.5 text-sm" aria-label="Academic year" @change="load">
+        <select v-if="routine.years.length > 1" v-model="year" class="rounded-lg border border-gray-200 px-2 py-1.5 text-sm" :aria-label="$t('Academic year')" @change="load">
           <option v-for="y in routine.years" :key="y" :value="y">{{ y }}</option>
         </select>
         <button v-if="routine.slots.length" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="printTeacher(auth.user?.name || '', routine)">
-          <UIcon name="i-heroicons-printer" class="w-4 h-4" /> Print
+          <UIcon name="i-heroicons-printer" class="w-4 h-4" /> {{ $t('Print') }}
         </button>
       </div>
     </div>

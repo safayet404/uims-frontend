@@ -1,34 +1,34 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-gray-900">Year-end promotion</h2>
-      <p class="text-sm text-gray-500 mt-1">Move a class to the next year: passed students go up a class, the others stay. New rolls follow last year's merit position. Last year's sections, results and report cards are kept as they are.</p>
+      <h2 class="text-xl font-bold text-gray-900">{{ $t('Year-end promotion') }}</h2>
+      <p class="text-sm text-gray-500 mt-1">{{ $t("Move a class to the next year: passed students go up a class, the others stay. New rolls follow last year's merit position. Last year's sections, results and report cards are kept as they are.") }}</p>
     </div>
 
     <!-- Choose the class -->
     <div class="bg-white rounded-xl border border-gray-200 p-5 flex flex-wrap items-end gap-4">
       <label class="text-sm">
-        <span class="block text-gray-600 mb-1">From year</span>
+        <span class="block text-gray-600 mb-1">{{ $t('From year') }}</span>
         <select v-model="year" class="rounded-lg border border-gray-200 px-3 py-2 text-sm" @change="loadLevels">
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
         </select>
       </label>
       <label class="text-sm">
-        <span class="block text-gray-600 mb-1">Class</span>
+        <span class="block text-gray-600 mb-1">{{ $t('Class') }}</span>
         <select v-model="levelId" class="rounded-lg border border-gray-200 px-3 py-2 text-sm min-w-40" @change="load()">
-          <option value="" disabled>Choose a class…</option>
-          <option v-for="l in levels" :key="l.id" :value="l.id" :disabled="!l.sections_count">{{ l.name }}{{ l.sections_count ? '' : ' (no sections)' }}</option>
+          <option value="" disabled>{{ $t('Choose a class…') }}</option>
+          <option v-for="l in levels" :key="l.id" :value="l.id" :disabled="!l.sections_count">{{ $t(l.name) }}{{ l.sections_count ? '' : ` (${$t('no sections')})` }}</option>
         </select>
       </label>
       <label class="text-sm">
-        <span class="block text-gray-600 mb-1">To year</span>
+        <span class="block text-gray-600 mb-1">{{ $t('To year') }}</span>
         <input v-model.lazy="toYear" class="w-28 rounded-lg border border-gray-200 px-3 py-2 text-sm" :placeholder="data?.to_year" @change="load()">
       </label>
       <label v-if="data?.exams.length" class="text-sm">
-        <span class="block text-gray-600 mb-1">Decide by results of</span>
+        <span class="block text-gray-600 mb-1">{{ $t('Decide by results of') }}</span>
         <select v-model="examId" class="rounded-lg border border-gray-200 px-3 py-2 text-sm" @change="load()">
           <option v-for="e in data.exams" :key="e.id" :value="e.id">{{ e.name }}</option>
-          <option value="none">No exam (keep old roll order)</option>
+          <option value="none">{{ $t('No exam (keep old roll order)') }}</option>
         </select>
       </label>
     </div>
@@ -37,7 +37,7 @@
 
     <template v-else-if="data">
       <p v-if="!data.exams.length" class="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {{ data.class_level.name }} has no published exam in {{ data.academic_year }}, so everyone is suggested for promotion and new rolls follow the old rolls. Publish the annual exam first to promote by result.
+        {{ $t('{class} has no published exam in {year}, so everyone is suggested for promotion and new rolls follow the old rolls. Publish the annual exam first to promote by result.', { class: $t(data.class_level.name), year: data.academic_year }) }}
       </p>
 
       <!-- Sections of the new year -->
@@ -46,13 +46,13 @@
           <p class="text-sm font-semibold text-gray-900">{{ box.title }}</p>
           <ul v-if="box.sections.length" class="mt-2 flex flex-wrap gap-2">
             <li v-for="s in box.sections" :key="s.id" class="rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-700">
-              {{ s.display_name }} <span class="text-xs text-gray-400">· {{ s.students_count }}{{ s.capacity ? `/${s.capacity}` : '' }}</span>
+              {{ $t(s.display_name) }} <span class="text-xs text-gray-400">· {{ s.students_count }}{{ s.capacity ? `/${s.capacity}` : '' }}</span>
             </li>
           </ul>
           <div v-else class="mt-2 text-sm text-gray-500">
-            No sections yet.
+            {{ $t('No sections yet.') }}
             <button type="button" :disabled="preparing" class="ml-1 font-medium text-emerald-700 hover:underline disabled:opacity-50" @click="prepare(box.levelId)">
-              Create them like {{ data.academic_year }}
+              {{ $t('Create them like {year}', { year: data.academic_year }) }}
             </button>
           </div>
         </div>
@@ -62,57 +62,57 @@
       <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
           <div class="flex flex-wrap gap-2 text-xs">
-            <span v-for="c in chips" :key="c.label" :class="['px-2.5 py-1 rounded-full font-medium', c.tone]">{{ c.count }} {{ c.label }}</span>
+            <span v-for="c in chips" :key="c.label" :class="['px-2.5 py-1 rounded-full font-medium', c.tone]">{{ c.count }} {{ $t(c.label) }}</span>
           </div>
           <select v-model="sectionFilter" class="rounded-lg border border-gray-200 px-2 py-1.5 text-sm">
-            <option value="">All sections</option>
-            <option v-for="s in data.sections" :key="s.id" :value="s.id">{{ s.display_name }}</option>
+            <option value="">{{ $t('All sections') }}</option>
+            <option v-for="s in data.sections" :key="s.id" :value="s.id">{{ $t(s.display_name) }}</option>
           </select>
         </div>
-        <p v-if="!rows.length" class="p-12 text-center text-gray-500">No students in {{ data.class_level.name }} {{ data.academic_year }}.</p>
+        <p v-if="!rows.length" class="p-12 text-center text-gray-500">{{ $t('No students in {class} {year}.', { class: $t(data.class_level.name), year: data.academic_year }) }}</p>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="text-left text-xs text-gray-500 uppercase tracking-wide bg-gray-50/60">
-                <th class="px-4 py-3 font-medium">Now</th>
-                <th class="px-4 py-3 font-medium">Student</th>
-                <th class="px-4 py-3 font-medium">Result</th>
-                <th class="px-4 py-3 font-medium">Decision</th>
-                <th class="px-4 py-3 font-medium">New section</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Now') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Student') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Result') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('Decision') }}</th>
+                <th class="px-4 py-3 font-medium">{{ $t('New section') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-for="r in visibleRows" :key="r.student_profile_id" :class="r.placed_in ? 'bg-gray-50/70 text-gray-400' : ''">
-                <td class="px-4 py-2 whitespace-nowrap">Sec {{ r.from_group.name }} · Roll {{ r.roll_number ?? '—' }}</td>
+                <td class="px-4 py-2 whitespace-nowrap">{{ $t('Section {name}', { name: r.from_group.name }) }} · {{ $t('roll {n}', { n: r.roll_number ?? '—' }) }}</td>
                 <td class="px-4 py-2">
                   <p :class="['font-medium', r.placed_in ? 'text-gray-500' : 'text-gray-900']">{{ r.name }}</p>
                   <p class="text-xs text-gray-400">{{ r.student_id }}</p>
                 </td>
                 <td class="px-4 py-2 whitespace-nowrap">
                   <template v-if="r.result">
-                    <span v-if="r.result.status === 'passed'" class="text-emerald-700 font-medium">{{ r.result.gpa != null ? `GPA ${Number(r.result.gpa).toFixed(2)}` : 'Passed' }}</span>
-                    <span v-else-if="r.result.status === 'failed'" class="text-red-600 font-medium">Failed</span>
-                    <span v-else class="text-amber-700 font-medium">Marks incomplete</span>
-                    <span v-if="r.result.class_position" class="block text-xs text-gray-400">Class position {{ r.result.class_position }}</span>
+                    <span v-if="r.result.status === 'passed'" class="text-emerald-700 font-medium">{{ r.result.gpa != null ? `GPA ${Number(r.result.gpa).toFixed(2)}` : $t('Passed') }}</span>
+                    <span v-else-if="r.result.status === 'failed'" class="text-red-600 font-medium">{{ $t('Failed') }}</span>
+                    <span v-else class="text-amber-700 font-medium">{{ $t('Marks incomplete') }}</span>
+                    <span v-if="r.result.class_position" class="block text-xs text-gray-400">{{ $t('Class position {n}', { n: r.result.class_position }) }}</span>
                   </template>
                   <span v-else class="text-gray-400">—</span>
                 </td>
                 <td class="px-4 py-2">
-                  <span v-if="r.placed_in" class="text-xs">Done: {{ r.placed_in.display_name }}, roll {{ r.placed_in.roll_number }}</span>
-                  <select v-else v-model="r.action" :aria-label="`Decision for ${r.name}`"
+                  <span v-if="r.placed_in" class="text-xs">{{ $t('Done: {group}, roll {n}', { group: r.placed_in.display_name, n: r.placed_in.roll_number }) }}</span>
+                  <select v-else v-model="r.action" :aria-label="$t('Decision for {name}', { name: r.name })"
                     :class="['rounded-lg border px-2 py-1 text-sm', r.action ? 'border-gray-200' : 'border-amber-400 bg-amber-50']" @change="pickTarget(r)">
-                    <option :value="null" disabled>Decide…</option>
-                    <option v-if="data.next_level" value="promote">Promote to {{ data.next_level.name }}</option>
-                    <option value="retain">Stay in {{ data.class_level.name }}</option>
-                    <option value="graduate">Graduate (finished)</option>
-                    <option value="leave">Left the school</option>
+                    <option :value="null" disabled>{{ $t('Decide…') }}</option>
+                    <option v-if="data.next_level" value="promote">{{ $t('Promote to {class}', { class: $t(data.next_level.name) }) }}</option>
+                    <option value="retain">{{ $t('Stay in {class}', { class: $t(data.class_level.name) }) }}</option>
+                    <option value="graduate">{{ $t('Graduate (finished)') }}</option>
+                    <option value="leave">{{ $t('Left the school') }}</option>
                   </select>
                 </td>
                 <td class="px-4 py-2">
-                  <select v-if="!r.placed_in && needsTarget(r)" v-model="r.target_group_id" :aria-label="`New section for ${r.name}`"
+                  <select v-if="!r.placed_in && needsTarget(r)" v-model="r.target_group_id" :aria-label="$t('New section for {name}', { name: r.name })"
                     :class="['rounded-lg border px-2 py-1 text-sm', r.target_group_id ? 'border-gray-200' : 'border-amber-400 bg-amber-50']">
-                    <option :value="null" disabled>Choose…</option>
-                    <option v-for="s in targetsFor(r)" :key="s.id" :value="s.id">{{ s.display_name }}</option>
+                    <option :value="null" disabled>{{ $t('Choose…') }}</option>
+                    <option v-for="s in targetsFor(r)" :key="s.id" :value="s.id">{{ $t(s.display_name) }}</option>
                   </select>
                   <span v-else-if="!r.placed_in" class="text-xs text-gray-400">—</span>
                 </td>
@@ -122,10 +122,10 @@
         </div>
         <div v-if="pending.length" class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-gray-100">
           <p class="text-sm" :class="undecided ? 'text-amber-700' : 'text-gray-500'">
-            {{ undecided ? `${undecided} students still need a decision or a new section.` : `${pending.length} students ready. New rolls are given by merit when you confirm.` }}
+            {{ undecided ? $t('{n} students still need a decision or a new section.', { n: undecided }) : $t('{n} students ready. New rolls are given by merit when you confirm.', { n: pending.length }) }}
           </p>
           <button type="button" :disabled="undecided > 0 || saving" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 disabled:opacity-50" @click="confirmPromotion">
-            {{ saving ? 'Saving…' : `Confirm for ${pending.length} students` }}
+            {{ saving ? $t('Saving…') : $t('Confirm for {n} students', { n: pending.length }) }}
           </button>
         </div>
       </div>
@@ -141,6 +141,7 @@ useUiStore().setPageTitle('Year-end promotion')
 
 const api = useApi()
 const toast = useToast()
+const { t } = useLang()
 
 const thisYear = new Date().getFullYear()
 const years = [thisYear, thisYear - 1, thisYear + 1, thisYear - 2].map(String)
@@ -178,9 +179,9 @@ const targetBoxes = computed(() => {
   if (!data.value) return []
   const boxes = []
   if (data.value.next_level) {
-    boxes.push({ key: 'promote', levelId: data.value.next_level.id, title: `${data.value.next_level.name} in ${data.value.to_year}`, sections: data.value.targets.promote })
+    boxes.push({ key: 'promote', levelId: data.value.next_level.id, title: t('{class} in {year}', { class: t(data.value.next_level.name), year: data.value.to_year }), sections: data.value.targets.promote })
   }
-  boxes.push({ key: 'retain', levelId: data.value.class_level.id, title: `${data.value.class_level.name} in ${data.value.to_year} (for students who stay)`, sections: data.value.targets.retain })
+  boxes.push({ key: 'retain', levelId: data.value.class_level.id, title: t('{class} in {year} (for students who stay)', { class: t(data.value.class_level.name), year: data.value.to_year }), sections: data.value.targets.retain })
   return boxes
 })
 
@@ -244,7 +245,7 @@ const prepare = async (forLevelId) => {
 
 const confirmPromotion = async () => {
   const n = pending.value.length
-  if (!confirm(`Apply these decisions for ${n} students of ${data.value.class_level.name} ${data.value.academic_year}? They will be placed in their ${data.value.to_year} sections.`)) return
+  if (!confirm(t('Apply these decisions for {n} students of {class} {year}? They will be placed in their {to} sections.', { n, class: t(data.value.class_level.name), year: data.value.academic_year, to: data.value.to_year }))) return
   saving.value = true
   try {
     const res = await api.post('/promotions', {
@@ -254,7 +255,7 @@ const confirmPromotion = async () => {
       term_exam_id: data.value.exam?.id ?? null,
       students: pending.value.map(r => ({ student_profile_id: r.student_profile_id, action: r.action, target_group_id: needsTarget(r) ? r.target_group_id : null })),
     })
-    toast.add({ title: 'Promotion saved', description: res.message, color: 'success' })
+    toast.add({ title: t('Promotion saved'), description: res.message, color: 'success' })
     await load()
   } catch { /* useApi already shows the error */ } finally {
     saving.value = false

@@ -8,12 +8,13 @@ export const useInstitution = () => {
   const isSchool = computed(() => type.value === 'school')
   const isCoaching = computed(() => type.value === 'coaching')
 
-  // Words that differ between institutions
+  // Words that differ between institutions, in the interface language
+  const { t } = useLang()
   const terms = computed(() => ({
-    teacher: isUniversity.value ? 'Faculty' : 'Teacher',
-    teachers: isUniversity.value ? 'Faculty' : 'Teachers',
-    group: isCoaching.value ? 'Batch' : 'Section',
-    groups: isCoaching.value ? 'Batches' : 'Sections',
+    teacher: isUniversity.value ? t('Faculty') : t('Teacher'),
+    teachers: isUniversity.value ? t('Faculty') : t('Teachers'),
+    group: isCoaching.value ? t('Batch') : t('Section'),
+    groups: isCoaching.value ? t('Batches') : t('Sections'),
   }))
 
   return { config, type, isUniversity, isSchool, isCoaching, terms }

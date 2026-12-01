@@ -5,24 +5,24 @@
     </div>
     <div v-else-if="!groups.length" class="bg-white rounded-xl border border-gray-200 p-12 text-center">
       <UIcon name="i-heroicons-squares-2x2" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-      <p class="text-gray-500">You are not assigned to any {{ terms.groups.toLowerCase() }} yet.</p>
+      <p class="text-gray-500">{{ $t('You are not assigned to any {groups} yet.', { groups: terms.groups.toLowerCase() }) }}</p>
     </div>
     <div v-else class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <div v-for="g in groups" :key="g.id" class="bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <NuxtLink :to="`/groups/${g.id}`" class="font-semibold text-gray-900 hover:text-emerald-700">{{ g.display_name }}</NuxtLink>
-            <p class="text-xs text-gray-500 mt-0.5">{{ g.students_count }} students{{ g.is_class_teacher ? ' · You are the class teacher' : '' }}</p>
+            <NuxtLink :to="`/groups/${g.id}`" class="font-semibold text-gray-900 hover:text-emerald-700">{{ $t(g.display_name) }}</NuxtLink>
+            <p class="text-xs text-gray-500 mt-0.5">{{ $t('{n} students', { n: g.students_count }) }}{{ g.is_class_teacher ? ` · ${$t('You are the class teacher')}` : '' }}</p>
           </div>
           <span v-if="g.can_take_attendance" :class="['text-xs font-medium px-2 py-0.5 rounded-full shrink-0', g.taken_today ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700']">
-            {{ g.taken_today ? 'Done today' : 'Not taken today' }}
+            {{ g.taken_today ? $t('Done today') : $t('Not taken today') }}
           </span>
         </div>
         <div class="flex gap-4 mt-4 text-sm">
           <NuxtLink v-if="g.can_take_attendance" :to="`/groups/${g.id}?tab=attendance`" class="font-medium text-emerald-700 hover:underline">
-            {{ g.taken_today ? 'Update attendance' : 'Take attendance' }} →
+            {{ g.taken_today ? $t('Update attendance') : $t('Take attendance') }} →
           </NuxtLink>
-          <NuxtLink :to="`/groups/${g.id}?tab=report`" class="text-gray-600 hover:underline">Monthly report</NuxtLink>
+          <NuxtLink :to="`/groups/${g.id}?tab=report`" class="text-gray-600 hover:underline">{{ $t('Monthly report') }}</NuxtLink>
         </div>
       </div>
     </div>
