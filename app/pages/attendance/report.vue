@@ -3,12 +3,12 @@
 
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Attendance Report</h2>
-                <p class="text-sm text-gray-500 mt-0.5">View attendance percentages per course</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Attendance Report') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('View attendance percentages per course') }}</p>
             </div>
             <NuxtLink to="/attendance"
                 class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" /> Back
+                <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" /> {{ $t('Back') }}
             </NuxtLink>
         </div>
 
@@ -17,17 +17,17 @@
             <div class="flex flex-wrap gap-3">
                 <select v-model="filters.course_id"
                     class="w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <option value="">Select Course</option>
+                    <option value="">{{ $t('Select Course') }}</option>
                     <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</option>
                 </select>
-                <input v-model="filters.semester" autocomplete="new-password" placeholder="Semester (e.g. Spring 2025)"
+                <input v-model="filters.semester" autocomplete="new-password" :placeholder="$t('Semester (e.g. Spring 2025)')"
                     class="w-44 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
-                <input v-model="filters.academic_year" autocomplete="new-password" placeholder="Academic Year"
+                <input v-model="filters.academic_year" autocomplete="new-password" :placeholder="$t('Academic Year')"
                     class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                 <button @click="fetchReport" :disabled="!filters.course_id || loading"
                     class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                     <UIcon name="i-heroicons-magnifying-glass" class="w-4 h-4" />
-                    Generate Report
+                    {{ $t('Generate Report') }}
                 </button>
             </div>
         </div>
@@ -35,25 +35,25 @@
         <!-- Report summary -->
         <div v-if="course" class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center gap-4">
             <div>
-                <p class="text-xs text-indigo-500">Course</p>
+                <p class="text-xs text-indigo-500">{{ $t('Course') }}</p>
                 <p class="text-sm font-bold text-indigo-900">{{ course.code }} — {{ course.name }}</p>
             </div>
             <div class="ml-auto flex gap-6 text-center">
                 <div>
                     <p class="text-2xl font-bold text-indigo-700">{{ totalSessions }}</p>
-                    <p class="text-xs text-indigo-500">Sessions</p>
+                    <p class="text-xs text-indigo-500">{{ $t('Sessions') }}</p>
                 </div>
                 <div>
                     <p class="text-2xl font-bold text-green-700">{{ goodCount }}</p>
-                    <p class="text-xs text-gray-500">≥75% (Good)</p>
+                    <p class="text-xs text-gray-500">{{ $t('≥75% (Good)') }}</p>
                 </div>
                 <div>
                     <p class="text-2xl font-bold text-yellow-700">{{ warningCount }}</p>
-                    <p class="text-xs text-gray-500">60–74% (Warning)</p>
+                    <p class="text-xs text-gray-500">{{ $t('60–74% (Warning)') }}</p>
                 </div>
                 <div>
                     <p class="text-2xl font-bold text-red-700">{{ dangerCount }}</p>
-                    <p class="text-xs text-gray-500">&lt;60% (Danger)</p>
+                    <p class="text-xs text-gray-500">{{ $t('<60% (Danger)') }}</p>
                 </div>
             </div>
         </div>
@@ -65,21 +65,21 @@
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">#</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Student</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Student') }}</th>
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                            Student ID</th>
+                            {{ $t('Student ID') }}</th>
                         <th
                             class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Present</th>
+                            {{ $t('Present') }}</th>
                         <th
                             class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Absent</th>
+                            {{ $t('Absent') }}</th>
                         <th
                             class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                            Late</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Attendance %</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                            {{ $t('Late') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Attendance %') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Status') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -119,7 +119,7 @@
                         <td class="px-4 py-3">
                             <span
                                 :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', r.status === 'good' ? 'text-green-700 bg-green-50' : r.status === 'warning' ? 'text-yellow-700 bg-yellow-50' : 'text-red-700 bg-red-50']">
-                                {{ r.status === 'good' ? 'Good' : r.status === 'warning' ? 'Warning' : 'Danger' }}
+                                {{ r.status === 'good' ? $t('Good') : r.status === 'warning' ? $t('Warning') : $t('Danger') }}
                             </span>
                         </td>
                     </tr>
@@ -128,7 +128,7 @@
         </div>
         <div v-else-if="!course" class="bg-white rounded-xl border border-gray-200 p-12 text-center">
             <UIcon name="i-heroicons-chart-bar" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p class="text-gray-500">Select a course and generate report</p>
+            <p class="text-gray-500">{{ $t('Select a course and generate report') }}</p>
         </div>
 
     </div>

@@ -17,12 +17,13 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:valid'])
+const { t } = useLang()
 
 const rules = computed(() => [
-  { label: 'At least 8 characters', ok: props.password.length >= 8 },
-  { label: 'Contains a letter and a number', ok: /[a-z]/i.test(props.password) && /\d/.test(props.password) },
-  ...(props.current !== null ? [{ label: 'Different from the current password', ok: !!props.password && props.password !== props.current }] : []),
-  { label: 'Both new passwords match', ok: !!props.password && props.password === props.confirmation },
+  { label: t('At least 8 characters'), ok: props.password.length >= 8 },
+  { label: t('Contains a letter and a number'), ok: /[a-z]/i.test(props.password) && /\d/.test(props.password) },
+  ...(props.current !== null ? [{ label: t('Different from the current password'), ok: !!props.password && props.password !== props.current }] : []),
+  { label: t('Both new passwords match'), ok: !!props.password && props.password === props.confirmation },
 ])
 
 watch(rules, value => emit('update:valid', value.every(r => r.ok)), { immediate: true })

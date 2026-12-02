@@ -3,62 +3,62 @@
     <div v-if="open" class="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/50" @click.self="close">
       <form class="bg-white rounded-2xl shadow-2xl w-full max-w-lg" role="dialog" aria-modal="true" @submit.prevent="save">
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h3 class="text-lg font-semibold text-gray-900">{{ exam ? 'Edit' : 'New' }} {{ isCoaching ? 'test' : 'exam' }}</h3>
-          <button type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" @click="close">
+          <h3 class="text-lg font-semibold text-gray-900">{{ $t(exam ? (isCoaching ? 'Edit test' : 'Edit exam') : (isCoaching ? 'New test' : 'New exam')) }}</h3>
+          <button type="button" class="text-gray-400 hover:text-gray-600" :aria-label="$t('Close')" @click="close">
             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
           </button>
         </div>
 
         <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label class="block text-sm sm:col-span-2">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Name *</span>
-            <input v-model="form.name" required maxlength="120" :placeholder="isCoaching ? 'Model Test 3' : 'Half Yearly Exam 2026'" :class="field">
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Name') }} *</span>
+            <input v-model="form.name" required maxlength="120" :placeholder="isCoaching ? $t('Model Test 3') : $t('Half Yearly Exam 2026')" :class="field">
           </label>
           <label class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Type *</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Type') }} *</span>
             <select v-model="form.kind" required :class="field">
-              <option v-for="k in kinds" :key="k.value" :value="k.value">{{ k.label }}</option>
+              <option v-for="k in kinds" :key="k.value" :value="k.value">{{ $t(k.label) }}</option>
             </select>
           </label>
           <label v-if="!isCoaching" class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Class *</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Class') }} *</span>
             <select v-model="form.class_level_id" required :disabled="!!exam" :class="field">
-              <option value="" disabled>Select class</option>
-              <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
+              <option value="" disabled>{{ $t('Select class') }}</option>
+              <option v-for="l in levels" :key="l.id" :value="l.id">{{ $t(l.name) }}</option>
             </select>
           </label>
           <label v-else class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Batch *</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Batch') }} *</span>
             <select v-model="form.student_group_id" required :disabled="!!exam" :class="field">
-              <option value="" disabled>Select batch</option>
+              <option value="" disabled>{{ $t('Select batch') }}</option>
               <option v-for="b in batches" :key="b.id" :value="b.id">{{ b.display_name || b.name }}</option>
             </select>
           </label>
           <label v-if="!isCoaching" class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Academic year *</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Academic year') }} *</span>
             <input v-model="form.academic_year" required maxlength="20" :disabled="!!exam" :class="field">
           </label>
           <label class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Full marks</span>
-            <input v-model.number="form.full_marks" type="number" min="1" max="1000" placeholder="Each subject's own" :class="field">
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Full marks') }}</span>
+            <input v-model.number="form.full_marks" type="number" min="1" max="1000" :placeholder="$t('Each subject\'s own')" :class="field">
           </label>
           <label class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Starts</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Starts') }}</span>
             <input v-model="form.starts_on" type="date" :class="field">
           </label>
           <label class="block text-sm">
-            <span class="block text-xs font-medium text-gray-600 mb-1">Ends</span>
+            <span class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Ends') }}</span>
             <input v-model="form.ends_on" type="date" :min="form.starts_on || undefined" :class="field">
           </label>
           <p class="sm:col-span-2 text-xs text-gray-500">
-            Leave full marks empty to use each subject's full and pass marks. Set it for short tests (e.g. 20 or 50) — pass marks then scale to match.
+            {{ $t("Leave full marks empty to use each subject's full and pass marks. Set it for short tests (e.g. 20 or 50) — pass marks then scale to match.") }}
           </p>
         </div>
 
         <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
-          <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="close">Cancel</button>
+          <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" @click="close">{{ $t('Cancel') }}</button>
           <button type="submit" :disabled="saving" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 disabled:opacity-50">
-            {{ saving ? 'Saving…' : 'Save' }}
+            {{ saving ? $t('Saving…') : $t('Save') }}
           </button>
         </div>
       </form>

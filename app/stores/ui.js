@@ -19,7 +19,9 @@ export const useUiStore = defineStore('ui', {
     setPageTitle(title) {
       this.pageTitle = title
       if (import.meta.client) {
-        document.title = `${title} — UniCore`
+        let name = 'Shikkhaloy'
+        try { name = useState('appConfig').value?.name || name } catch { /* outside the app context */ }
+        document.title = `${title} — ${name}`
       }
     },
 

@@ -13,15 +13,15 @@
           <div class="w-11 h-11 rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur flex items-center justify-center">
             <UIcon name="i-heroicons-academic-cap" class="w-6 h-6" />
           </div>
-          <span class="text-xl font-bold tracking-tight">UniCore</span>
+          <span class="text-xl font-bold tracking-tight">{{ platformName }}</span>
         </div>
 
         <div class="max-w-lg">
           <h1 class="text-4xl xl:text-5xl font-bold leading-tight tracking-tight fade-up" style="animation-delay: 80ms">
-            One platform for the whole <span class="text-lime-200">student journey</span>
+            {{ $t('One platform for the whole') }} <span class="text-lime-200">{{ $t('student journey') }}</span>
           </h1>
           <p class="mt-5 text-lg text-emerald-50/90 leading-relaxed fade-up" style="animation-delay: 160ms">
-            Admissions, courses, attendance, exams, fees and the library — with the right access for every office on campus.
+            {{ $t('Admissions, courses, attendance, exams, fees and the library — with the right access for every office on campus.') }}
           </p>
 
           <!-- Student journey -->
@@ -56,7 +56,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs text-emerald-50/80 fade-up" style="animation-delay: 700ms">
-          <span>Built with</span>
+          <span>{{ $t('Built with') }}</span>
           <span v-for="t in stack" :key="t" class="px-2.5 py-1 rounded-full bg-white/10 ring-1 ring-white/15">{{ t }}</span>
         </div>
       </div>
@@ -68,45 +68,73 @@
       <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-emerald-200/40 blur-3xl" />
       <div class="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-teal-200/40 blur-3xl" />
 
+      <button type="button" class="absolute top-4 right-4 z-10 px-3 py-1 text-xs font-semibold text-emerald-800 bg-white/80 ring-1 ring-emerald-200 rounded-full hover:bg-white"
+        @click="toggleLang">
+        {{ isBn ? 'English' : 'বাংলা' }}
+      </button>
       <div class="relative w-full max-w-lg fade-up">
         <div class="flex lg:hidden items-center gap-3 mb-8">
           <div class="w-10 h-10 rounded-xl bg-linear-to-br from-emerald-600 to-teal-600 flex items-center justify-center">
             <UIcon name="i-heroicons-academic-cap" class="w-6 h-6 text-white" />
           </div>
           <div>
-            <p class="font-bold text-gray-900 leading-tight">UniCore</p>
-            <p class="text-xs text-gray-500">University Management System</p>
+            <p class="font-bold text-gray-900 leading-tight">{{ platformName }}</p>
+            <p class="text-xs text-gray-500">{{ $t(isUniversity ? 'University Management System' : isCoaching ? 'Coaching Management System' : 'School Management System') }}</p>
           </div>
         </div>
 
         <div class="rounded-3xl bg-white/90 backdrop-blur p-6 sm:p-10 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">
             <UIcon name="i-heroicons-lock-closed" class="w-3.5 h-3.5" />
-            Secure sign-in
+            {{ $t('Secure sign-in') }}
           </span>
 
           <h2 class="mt-5 text-3xl font-bold text-gray-900 tracking-tight">
-            Welcome back to
-            <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">UniCore</span>
+            {{ $t('Welcome back to') }}
+            <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{{ name }}</span>
           </h2>
-          <p class="mt-2 text-gray-500">Sign in with your {{ isUniversity ? 'university' : isCoaching ? 'coaching centre' : 'school' }} account.</p>
+          <p class="mt-2 text-gray-500">{{ config.institution ? $t(isUniversity ? 'Sign in with your university account.' : isCoaching ? 'Sign in with your coaching centre account.' : 'Sign in with your school account.') : $t('Enter the code of your school, college or coaching centre, then sign in.') }}</p>
+
+          <p v-if="route.query.suspended || (config.suspended && !editingCode)" class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $t('This institution\'s account is suspended. Please contact the platform team.') }}
+          </p>
+
+          <!-- Which institution: its code, shown or typed -->
+          <div v-if="config.institution && !editingCode" class="mt-6 flex items-center gap-3 rounded-xl bg-emerald-50/70 px-4 py-3 ring-1 ring-emerald-100">
+            <img v-if="config.institution.logo_url" :src="config.institution.logo_url" alt="" class="w-10 h-10 object-contain shrink-0">
+            <UIcon v-else name="i-heroicons-building-office-2" class="w-5 h-5 shrink-0 text-emerald-700" />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-gray-900 truncate">{{ config.institution.name }}</p>
+              <p class="text-xs text-gray-500">{{ $t('Institution code') }}: <span class="font-mono">{{ config.institution.slug }}</span></p>
+            </div>
+            <button type="button" class="text-xs font-medium text-emerald-700 hover:underline shrink-0" @click="startEditingCode">{{ $t('Change') }}</button>
+          </div>
+          <form v-else class="mt-6" @submit.prevent="checkCode">
+            <UFormField :label="$t('Institution code')" :hint="$t('e.g. green-valley')" :error="codeError || undefined" :ui="fieldUi">
+              <div class="flex gap-2">
+                <UInput v-model="codeInput" :placeholder="$t('Given by your institution')" icon="i-heroicons-building-office-2"
+                  size="xl" autocomplete="organization" autocapitalize="none" class="flex-1" :ui="inputUi" />
+                <UButton type="submit" size="xl" color="neutral" variant="soft" :loading="checkingCode" class="rounded-xl">{{ $t('Continue') }}</UButton>
+              </div>
+            </UFormField>
+          </form>
 
           <UForm :schema="schema" :state="form" :validate-on="['input', 'change']" class="mt-8 space-y-5" @submit="handleLogin">
-            <!-- Staff sign in with email; students may also use their student ID -->
-            <UFormField label="Email or student ID" name="email" :ui="fieldUi">
-              <UInput v-model="form.email" type="text" placeholder="you@unicore.edu or 260001" icon="i-heroicons-user"
+            <!-- Staff sign in with email; students may also use their student ID, guardians their mobile number -->
+            <UFormField :label="$t('Email, student ID or guardian mobile')" name="email" :ui="fieldUi">
+              <UInput v-model="form.email" type="text" :placeholder="$t('you@unicore.edu or 260001')" icon="i-heroicons-user"
                 size="xl" autocomplete="username" class="w-full" :ui="inputUi" />
             </UFormField>
 
-            <UFormField label="Password" name="password" :ui="fieldUi">
+            <UFormField :label="$t('Password')" name="password" :ui="fieldUi">
               <template #hint>
-                <NuxtLink to="/forgot-password" class="text-sm font-medium text-emerald-700 hover:underline">Forgot password?</NuxtLink>
+                <NuxtLink to="/forgot-password" class="text-sm font-medium text-emerald-700 hover:underline">{{ $t('Forgot password?') }}</NuxtLink>
               </template>
-              <UInput v-model="form.password" :type="showPassword ? 'text' : 'password'" placeholder="Enter your password"
+              <UInput v-model="form.password" :type="showPassword ? 'text' : 'password'" :placeholder="$t('Enter your password')"
                 icon="i-heroicons-lock-closed" size="xl" autocomplete="current-password" class="w-full" :ui="inputUi">
                 <template #trailing>
                   <UButton color="neutral" variant="link" size="sm" class="text-gray-400 hover:text-emerald-600"
-                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                    :aria-label="showPassword ? $t('Hide password') : $t('Show password')"
                     :icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'" @click="showPassword = !showPassword" />
                 </template>
               </UInput>
@@ -114,7 +142,7 @@
 
             <UButton type="submit" block size="xl" :loading="auth.loading"
               class="group rounded-xl py-3.5 font-semibold text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 transition-all">
-              Sign in
+              {{ $t('Sign in') }}
               <template #trailing>
                 <UIcon name="i-heroicons-arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </template>
@@ -124,7 +152,7 @@
           <template v-if="demoRoles.length">
             <div class="flex items-center gap-3 my-8">
               <div class="h-px flex-1 bg-gray-200" />
-              <span class="text-xs font-medium uppercase tracking-wider text-gray-400">or explore a demo</span>
+              <span class="text-xs font-medium uppercase tracking-wider text-gray-400">{{ $t('or explore a demo') }}</span>
               <div class="h-px flex-1 bg-gray-200" />
             </div>
 
@@ -136,7 +164,7 @@
                   <UIcon :name="roleInfo(role).icon" class="w-5 h-5" />
                 </span>
                 <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-gray-900 capitalize">{{ role.replace('-', ' ') }}</span>
+                  <span class="block text-sm font-semibold text-gray-900 capitalize">{{ $t(role.replace('-', ' ')) }}</span>
                   <span class="block text-xs text-gray-500 sm:truncate">{{ roleInfo(role).text }}</span>
                 </span>
               </button>
@@ -144,7 +172,7 @@
 
             <p class="mt-5 flex items-center justify-center gap-1.5 text-xs text-gray-400">
               <UIcon name="i-heroicons-eye" class="w-3.5 h-3.5" />
-              Demo sessions are read-only — nothing you do is saved.
+              {{ $t('Demo sessions are read-only — nothing you do is saved.') }}
             </p>
           </template>
         </div>
@@ -162,10 +190,12 @@ definePageMeta({
   middleware: 'guest',
 })
 
-useHead({ title: 'Login — UniCore' })
+useHead({ title: 'Login — Shikkhaloy' })
 
 const auth = useAuthStore()
-const { isUniversity, isCoaching } = useInstitution()
+const { config, code, isUniversity, isCoaching, name, platformName, setCode, load } = useInstitution()
+const route = useRoute()
+const { t, isBn, toggle: toggleLang } = useLang()
 const router = useRouter()
 const toast = useToast()
 
@@ -176,10 +206,10 @@ const form = reactive({
   password: '',
 })
 
-const schema = z.object({
-  email: z.string().trim().min(1, 'Enter your email or student ID'),
-  password: z.string().min(1, 'Password is required'),
-})
+const schema = computed(() => z.object({
+  email: z.string().trim().min(1, t('Enter your email, student ID or mobile number')),
+  password: z.string().min(1, t('Password is required')),
+}))
 
 const fieldUi = { label: 'text-gray-700 font-medium', error: 'text-red-600' }
 const inputUi = {
@@ -187,20 +217,22 @@ const inputUi = {
   leadingIcon: 'text-emerald-600/70',
 }
 
-const journey = [
+const journeySteps = [
   { label: 'Admission', icon: 'i-heroicons-inbox-arrow-down' },
   { label: 'Enrollment', icon: 'i-heroicons-pencil-square' },
   { label: 'Classes', icon: 'i-heroicons-calendar' },
   { label: 'Exams', icon: 'i-heroicons-document-text' },
   { label: 'Graduation', icon: 'i-heroicons-academic-cap' },
 ]
+const journey = computed(() => journeySteps.map(s => ({ ...s, label: t(s.label) })))
 
-const features = [
+const featureList = [
   { icon: 'i-heroicons-shield-check', title: 'Role-based access', text: 'Nine roles, each seeing only what their job needs.' },
   { icon: 'i-heroicons-chart-bar', title: 'Grades & CGPA', text: 'Faculty grade their own courses; results publish in one step.' },
   { icon: 'i-heroicons-banknotes', title: 'Fees & payments', text: 'Invoices, partial payments and defaulter tracking.' },
   { icon: 'i-heroicons-book-open', title: 'Library', text: 'Catalogue, loans, returns and overdue fines.' },
 ]
+const features = computed(() => featureList.map(f => ({ ...f, title: t(f.title), text: t(f.text) })))
 
 const stack = ['Laravel 12', 'Nuxt 4', 'PostgreSQL', 'Tailwind']
 
@@ -208,51 +240,79 @@ const roles = {
   'admin': { icon: 'i-heroicons-cog-6-tooth', text: 'Runs the whole system' },
   'faculty': { icon: 'i-heroicons-briefcase', text: 'Grades & attendance' },
   'student': { icon: 'i-heroicons-user', text: 'Courses & results' },
+  'guardian': { icon: 'i-heroicons-users', text: 'Children\'s results & fees' },
   'accountant': { icon: 'i-heroicons-banknotes', text: 'Fees & payments' },
   'librarian': { icon: 'i-heroicons-book-open', text: 'Books & loans' },
   'admission-officer': { icon: 'i-heroicons-inbox-arrow-down', text: 'Applications' },
 }
-const roleInfo = role => roles[role] || { icon: 'i-heroicons-user-circle', text: 'Explore this role' }
+const roleInfo = (role) => {
+  const info = roles[role] || { icon: 'i-heroicons-user-circle', text: 'Explore this role' }
+  return { ...info, text: t(info.text) }
+}
 
 // Walk the journey steps in a loop
 const activeStep = ref(0)
 let journeyTimer
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    activeStep.value = journey.length - 1
+    activeStep.value = journeySteps.length - 1
     return
   }
-  journeyTimer = setInterval(() => { activeStep.value = (activeStep.value + 1) % journey.length }, 1400)
+  journeyTimer = setInterval(() => { activeStep.value = (activeStep.value + 1) % journeySteps.length }, 1400)
 })
 onBeforeUnmount(() => clearInterval(journeyTimer))
 
-const handleLogin = async () => {
-  try {
-    await auth.login(form.email, form.password)
-    toast.add({ title: 'Welcome back!', description: `Logged in as ${auth.user?.name}`, color: 'success' })
-    router.push(auth.dashboardRoute)
-  } catch (err) {
-    const msg = err?.data?.message || 'Login failed. Please check your credentials.'
-    toast.add({ title: 'Login Failed', description: msg, color: 'error' })
+// Institution code: checked with the API before signing in
+const editingCode = ref(false)
+const codeInput = ref(code.value)
+const codeError = ref('')
+const checkingCode = ref(false)
+const startEditingCode = () => {
+  codeInput.value = code.value
+  codeError.value = ''
+  editingCode.value = true
+}
+const checkCode = async () => {
+  const value = codeInput.value.trim().toLowerCase()
+  if (!value) {
+    codeError.value = t('Enter your institution code')
+    return
+  }
+  checkingCode.value = true
+  setCode(value)
+  const result = await load()
+  checkingCode.value = false
+  if (result.institution) {
+    codeError.value = ''
+    editingCode.value = false
+  } else {
+    codeError.value = t('No institution has this code.')
   }
 }
 
-// Roles the backend offers as password-less, read-only demos (empty when the demo is off)
-const demoRoles = ref([])
-onMounted(async () => {
+const handleLogin = async () => {
   try {
-    const { $api } = useNuxtApp()
-    demoRoles.value = (await $api('/auth/demo-roles')).data || []
-  } catch { }
-})
+    // Platform admins sign in without a code
+    await auth.login(form.email, form.password, config.value.institution && !editingCode.value ? code.value : '')
+    toast.add({ title: t('Welcome back!'), description: t('Logged in as {name}', { name: auth.user?.name }), color: 'success' })
+    router.push(auth.dashboardRoute)
+  } catch (err) {
+    // The reason ("wrong password") is in errors; message is only "Validation failed."
+    const msg = Object.values(err?.data?.errors || {})[0]?.[0] || err?.data?.message || t('Login failed. Please check your credentials.')
+    toast.add({ title: t('Login failed'), description: msg, color: 'error' })
+  }
+}
+
+// Roles this institution offers as password-less, read-only demos (empty when it is not a demo)
+const demoRoles = computed(() => (config.value.institution && !editingCode.value ? config.value.demo_roles || [] : []))
 
 const handleDemoLogin = async (role) => {
   try {
     await auth.demoLogin(role)
-    toast.add({ title: 'Demo mode', description: `Exploring as ${role}. Changes are disabled.`, color: 'info' })
+    toast.add({ title: t('Demo mode'), description: t('Exploring as {role}. Changes are disabled.', { role: t(role.replace('-', ' ')) }), color: 'info' })
     router.push(auth.dashboardRoute)
   } catch (err) {
-    toast.add({ title: 'Demo unavailable', description: err?.data?.message || 'Please try again later.', color: 'error' })
+    toast.add({ title: t('Demo unavailable'), description: err?.data?.message || t('Please try again later.'), color: 'error' })
   }
 }
 </script>

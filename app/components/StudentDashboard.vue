@@ -8,12 +8,12 @@
           <p class="text-emerald-100 text-sm">{{ term }}</p>
           <h2 class="text-2xl font-bold mt-1">Welcome back, {{ firstName }} 👋</h2>
           <p v-if="data" class="text-emerald-50/90 mt-1 text-sm">
-            {{ data.profile.student_id }} · {{ data.profile.program || data.profile.department }} · {{ data.profile.semester }} semester
+            <template v-if="auth.isGuardian && auth.currentChild">{{ auth.currentChild.name }} · </template>{{ data.profile.student_id }} · {{ data.profile.program || data.profile.department }} · {{ data.profile.semester }} semester
           </p>
           <USkeleton v-else class="h-4 w-64 mt-2 bg-white/20" />
         </div>
         <NuxtLink to="/my/results" class="rounded-xl bg-white/15 ring-1 ring-white/25 px-4 py-2 text-sm font-medium hover:bg-white/25 transition-colors">
-          View results →
+          {{ $t('View results →') }}
         </NuxtLink>
       </div>
     </div>
@@ -45,13 +45,13 @@
       <!-- This semester -->
       <div class="lg:col-span-3 bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-gray-900">This semester</h3>
-          <NuxtLink to="/my/courses" class="text-sm text-emerald-700 hover:underline">All courses</NuxtLink>
+          <h3 class="font-semibold text-gray-900">{{ $t('This semester') }}</h3>
+          <NuxtLink to="/my/courses" class="text-sm text-emerald-700 hover:underline">{{ $t('All courses') }}</NuxtLink>
         </div>
         <div v-if="!courses" class="space-y-4">
           <USkeleton v-for="i in 4" :key="i" class="h-12 w-full" />
         </div>
-        <p v-else-if="!courses.length" class="text-sm text-gray-400 py-6 text-center">You are not enrolled in any course this semester.</p>
+        <p v-else-if="!courses.length" class="text-sm text-gray-400 py-6 text-center">{{ $t('You are not enrolled in any course this semester.') }}</p>
         <ul v-else class="divide-y divide-gray-100">
           <li v-for="c in courses" :key="c.enrollment_id" class="py-3 flex items-center gap-4">
             <div class="w-12 shrink-0 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg py-2 text-center">{{ c.course.code }}</div>
@@ -74,17 +74,17 @@
       <!-- Latest results -->
       <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-gray-900">Latest results</h3>
+          <h3 class="font-semibold text-gray-900">{{ $t('Latest results') }}</h3>
           <span v-if="latest" class="text-xs text-gray-400">{{ latest.semester }}</span>
         </div>
         <div v-if="!data" class="space-y-3">
           <USkeleton v-for="i in 4" :key="i" class="h-8 w-full" />
         </div>
-        <p v-else-if="!latest" class="text-sm text-gray-400 py-6 text-center">No published results yet.</p>
+        <p v-else-if="!latest" class="text-sm text-gray-400 py-6 text-center">{{ $t('No published results yet.') }}</p>
         <template v-else>
           <div class="flex items-baseline gap-2 mb-4">
             <span class="text-3xl font-bold text-gray-900">{{ latest.gpa?.toFixed(2) }}</span>
-            <span class="text-sm text-gray-500">term GPA</span>
+            <span class="text-sm text-gray-500">{{ $t('term GPA') }}</span>
           </div>
           <ul class="space-y-2">
             <li v-for="g in latest.courses" :key="g.course_id" class="flex items-center justify-between gap-3">

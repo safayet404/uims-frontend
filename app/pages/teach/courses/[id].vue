@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <NuxtLink to="/teach/courses" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900">
-      <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" /> My Classes
+      <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" /> {{ $t('My Classes') }}
     </NuxtLink>
 
     <div v-if="course" class="flex flex-wrap items-end justify-between gap-4">
@@ -13,31 +13,31 @@
     </div>
     <USkeleton v-else-if="!notFound" class="h-14 w-80" />
     <div v-else class="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-500">
-      This course is not assigned to you.
+      {{ $t('This course is not assigned to you.') }}
     </div>
 
     <template v-if="course">
       <div class="flex gap-1 border-b border-gray-200">
-        <button v-for="t in tabs" :key="t.key" type="button" @click="tab = t.key"
-          :class="['px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors', tab === t.key ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-gray-500 hover:text-gray-800']">
-          {{ t.label }}
+        <button v-for="tb in tabs" :key="tb.key" type="button" @click="tab = tb.key"
+          :class="['px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors', tab === tb.key ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-gray-500 hover:text-gray-800']">
+          {{ $t(tb.label) }}
         </button>
       </div>
 
       <!-- Students -->
       <div v-if="tab === 'students'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <TableSkeleton v-if="!roster" :rows="5" />
-        <p v-else-if="!roster.length" class="p-12 text-center text-gray-500">No students are enrolled yet.</p>
+        <p v-else-if="!roster.length" class="p-12 text-center text-gray-500">{{ $t('No students are enrolled yet.') }}</p>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="text-left text-xs text-gray-500 uppercase tracking-wide bg-gray-50/60">
-                <th class="px-5 py-3 font-medium">Student</th>
-                <th class="px-3 py-3 font-medium text-center">Present</th>
-                <th class="px-3 py-3 font-medium text-center">Late</th>
-                <th class="px-3 py-3 font-medium text-center">Absent</th>
-                <th class="px-3 py-3 font-medium text-center">Excused</th>
-                <th class="px-5 py-3 font-medium w-48">Attendance</th>
+                <th class="px-5 py-3 font-medium">{{ $t('Student') }}</th>
+                <th class="px-3 py-3 font-medium text-center">{{ $t('Present') }}</th>
+                <th class="px-3 py-3 font-medium text-center">{{ $t('Late') }}</th>
+                <th class="px-3 py-3 font-medium text-center">{{ $t('Absent') }}</th>
+                <th class="px-3 py-3 font-medium text-center">{{ $t('Excused') }}</th>
+                <th class="px-5 py-3 font-medium w-48">{{ $t('Attendance') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -68,22 +68,22 @@
       <div v-if="tab === 'attendance'" class="bg-white rounded-xl border border-gray-200">
         <div class="flex flex-wrap items-end gap-4 p-5 border-b border-gray-100">
           <label class="text-sm">
-            <span class="block text-gray-600 mb-1">Date</span>
+            <span class="block text-gray-600 mb-1">{{ $t('Date') }}</span>
             <input v-model="attendanceDate" type="date" :max="todayIso" class="rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </label>
           <label class="text-sm flex-1 min-w-48">
-            <span class="block text-gray-600 mb-1">Topic (optional)</span>
-            <input v-model="topic" type="text" placeholder="e.g. Binary search trees" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <span class="block text-gray-600 mb-1">{{ $t('Topic (optional)') }}</span>
+            <input v-model="topic" type="text" :placeholder="$t('e.g. Binary search trees')" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </label>
-          <button type="button" class="text-sm font-medium text-emerald-700 hover:underline pb-2" @click="markAll('present')">Mark all present</button>
+          <button type="button" class="text-sm font-medium text-emerald-700 hover:underline pb-2" @click="markAll('present')">{{ $t('Mark all present') }}</button>
         </div>
 
         <p v-if="existingSession" class="mx-5 mt-4 rounded-lg bg-sky-50 px-4 py-2 text-sm text-sky-800">
-          Attendance for this date was already taken. Saving will update it.
+          {{ $t('Attendance for this date was already taken. Saving will update it.') }}
         </p>
 
         <TableSkeleton v-if="!sheet" :rows="5" :cols="3" />
-        <p v-else-if="!sheet.length" class="p-12 text-center text-gray-500">No students are enrolled yet.</p>
+        <p v-else-if="!sheet.length" class="p-12 text-center text-gray-500">{{ $t('No students are enrolled yet.') }}</p>
         <ul v-else class="divide-y divide-gray-100">
           <li v-for="s in sheet" :key="s.student_profile_id" class="flex flex-wrap items-center gap-3 px-5 py-3">
             <div class="flex-1 min-w-40">
@@ -104,7 +104,7 @@
           <p class="text-sm text-gray-500">
             <span v-for="opt in statusOptions" :key="opt.value" class="mr-3">{{ opt.label }}: <b class="text-gray-900">{{ counts[opt.value] || 0 }}</b></span>
           </p>
-          <UButton :loading="savingAttendance" class="bg-emerald-600 hover:bg-emerald-500" @click="saveAttendance">Save attendance</UButton>
+          <UButton :loading="savingAttendance" class="bg-emerald-600 hover:bg-emerald-500" @click="saveAttendance">{{ $t('Save attendance') }}</UButton>
         </div>
       </div>
 
@@ -112,14 +112,14 @@
       <div v-if="tab === 'grades'" class="bg-white rounded-xl border border-gray-200">
         <div class="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-gray-100">
           <div>
-            <p class="font-medium text-gray-900">Final marks out of 100</p>
-            <p class="text-xs text-gray-500">Grades follow the university scale (80+ = A+, 75+ = A …). Students only see published results.</p>
+            <p class="font-medium text-gray-900">{{ $t('Final marks out of 100') }}</p>
+            <p class="text-xs text-gray-500">{{ $t('Grades follow the university scale (80+ = A+, 75+ = A …). Students only see published results.') }}</p>
           </div>
-          <span v-if="allPublished" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">Results published</span>
+          <span v-if="allPublished" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">{{ $t('Results published') }}</span>
         </div>
 
         <TableSkeleton v-if="!gradeSheet" :rows="5" :cols="3" />
-        <p v-else-if="!gradeSheet.length" class="p-12 text-center text-gray-500">No students are enrolled yet.</p>
+        <p v-else-if="!gradeSheet.length" class="p-12 text-center text-gray-500">{{ $t('No students are enrolled yet.') }}</p>
         <ul v-else class="divide-y divide-gray-100">
           <li v-for="s in gradeSheet" :key="s.student_profile_id" class="flex flex-wrap items-center gap-3 px-5 py-3">
             <div class="flex-1 min-w-40">
@@ -136,8 +136,8 @@
         <div v-if="gradeSheet?.length" class="flex flex-wrap items-center justify-between gap-3 p-5 border-t border-gray-100">
           <p class="text-sm text-gray-500">{{ gradedCount }} of {{ gradeSheet.length }} students have marks</p>
           <div class="flex gap-2">
-            <UButton color="neutral" variant="outline" :loading="savingGrades" @click="saveGrades">Save draft</UButton>
-            <UButton :loading="publishing" :disabled="!gradedCount" class="bg-emerald-600 hover:bg-emerald-500" @click="publishGrades">Publish results</UButton>
+            <UButton color="neutral" variant="outline" :loading="savingGrades" @click="saveGrades">{{ $t('Save draft') }}</UButton>
+            <UButton :loading="publishing" :disabled="!gradedCount" class="bg-emerald-600 hover:bg-emerald-500" @click="publishGrades">{{ $t('Publish results') }}</UButton>
           </div>
         </div>
       </div>
@@ -147,6 +147,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['faculty'] })
 
@@ -219,7 +220,7 @@ const saveAttendance = async () => {
       topic: topic.value || null,
       records: sheet.value.map(s => ({ student_profile_id: s.student_profile_id, status: s.status })),
     })
-    toast.add({ title: 'Attendance saved', color: 'success' })
+    toast.add({ title: t('Attendance saved'), color: 'success' })
     existingSession.value = { id: true }
     roster.value = null
   } catch { /* useApi already shows the error */ } finally {
@@ -251,7 +252,7 @@ const saveGrades = async () => {
         .filter(s => typeof s.total_marks === 'number')
         .map(s => ({ enrollment_id: s.enrollment_id, student_profile_id: s.student_profile_id, total_marks: s.total_marks })),
     })
-    toast.add({ title: 'Grades saved as draft', description: 'Students will see them once you publish.', color: 'success' })
+    toast.add({ title: t('Grades saved as draft'), description: t('Students will see them once you publish.'), color: 'success' })
     return true
   } catch { return false } finally {
     savingGrades.value = false
@@ -264,7 +265,7 @@ const publishGrades = async () => {
   try {
     if (!(await saveGrades())) return
     await api.post('/grades/publish', scope.value)
-    toast.add({ title: 'Results published', color: 'success' })
+    toast.add({ title: t('Results published'), color: 'success' })
     await loadGrades()
   } catch { /* useApi already shows the error */ } finally {
     publishing.value = false

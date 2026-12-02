@@ -4,17 +4,17 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Fee Management</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Manage fee structures, invoices and payments</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Fee Management') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage fee structures, invoices and payments') }}</p>
             </div>
             <div class="flex gap-2">
                 <button @click="activeTab = 'defaulters'"
                     :class="['px-3 py-2 text-sm font-medium rounded-lg transition-colors', activeTab === 'defaulters' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50']">
-                    Defaulters
+                    {{ $t('Defaulters') }}
                 </button>
                 <button @click="openCreateInvoice"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> New Invoice
+                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('New Invoice') }}
                 </button>
             </div>
         </div>
@@ -22,27 +22,27 @@
         <!-- Stats -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">Total Invoiced</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('Total Invoiced') }}</p>
                 <p class="text-2xl font-bold text-gray-900">৳{{ formatMoney(stats.total_invoiced) }}</p>
             </div>
             <div class="bg-green-50 rounded-xl border border-green-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">Collected</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('Collected') }}</p>
                 <p class="text-2xl font-bold text-green-600">৳{{ formatMoney(stats.total_collected) }}</p>
-                <p class="text-xs text-green-500 mt-0.5">Today: ৳{{ formatMoney(stats.collected_today) }}</p>
+                <p class="text-xs text-green-500 mt-0.5">{{ $t('Today: ৳{a}', { a: formatMoney(stats.collected_today) }) }}</p>
             </div>
             <div class="bg-red-50 rounded-xl border border-red-200 p-4">
-                <p class="text-xs text-gray-400 mb-1">Pending</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $t('Pending') }}</p>
                 <p class="text-2xl font-bold text-red-600">৳{{ formatMoney(stats.total_pending) }}</p>
-                <p class="text-xs text-red-500 mt-0.5">{{ stats.overdue_count || 0 }} overdue</p>
+                <p class="text-xs text-red-500 mt-0.5">{{ $t('{a} overdue', { a: stats.overdue_count || 0 }) }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 p-4">
-                <p class="text-xs text-gray-400 mb-2">By Status</p>
+                <p class="text-xs text-gray-400 mb-2">{{ $t('By Status') }}</p>
                 <div class="space-y-1">
-                    <div class="flex justify-between text-xs"><span class="text-green-600">Paid</span><span
+                    <div class="flex justify-between text-xs"><span class="text-green-600">{{ $t('Paid') }}</span><span
                             class="font-medium">{{ stats.paid_count || 0 }}</span></div>
-                    <div class="flex justify-between text-xs"><span class="text-yellow-600">Partial</span><span
+                    <div class="flex justify-between text-xs"><span class="text-yellow-600">{{ $t('Partial') }}</span><span
                             class="font-medium">{{ stats.partial_count || 0 }}</span></div>
-                    <div class="flex justify-between text-xs"><span class="text-red-600">Unpaid</span><span
+                    <div class="flex justify-between text-xs"><span class="text-red-600">{{ $t('Unpaid') }}</span><span
                             class="font-medium">{{ stats.unpaid_count || 0 }}</span></div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
         <div class="flex gap-1 bg-gray-100 rounded-xl p-1 w-fit">
             <button v-for="tab in tabs" :key="tab.key" @click="activeTab = tab.key"
                 :class="['px-4 py-2 text-sm font-medium rounded-lg transition-colors', activeTab === tab.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700']">
-                {{ tab.label }}
+                {{ $t(tab.label) }}
             </button>
         </div>
 
@@ -64,27 +64,27 @@
                         <UIcon name="i-heroicons-magnifying-glass"
                             class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input v-model="invoiceFilters.search" @input="debouncedFetchInvoices" type="search"
-                            autocomplete="new-password" placeholder="Search student name or invoice no..."
+                            autocomplete="new-password" :placeholder="$t('Search student name or invoice no...')"
                             class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
                     </div>
                     <select v-model="invoiceFilters.status" @change="fetchInvoices"
                         class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                        <option value="">All Status</option>
-                        <option value="unpaid">Unpaid</option>
-                        <option value="partial">Partial</option>
-                        <option value="paid">Paid</option>
-                        <option value="overdue">Overdue</option>
+                        <option value="">{{ $t('All Status') }}</option>
+                        <option value="unpaid">{{ $t('Unpaid') }}</option>
+                        <option value="partial">{{ $t('Partial') }}</option>
+                        <option value="paid">{{ $t('Paid') }}</option>
+                        <option value="overdue">{{ $t('Overdue') }}</option>
                     </select>
                     <select v-model="invoiceFilters.fee_type" @change="fetchInvoices"
                         class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                        <option value="">All Types</option>
-                        <option value="tuition">Tuition</option>
-                        <option value="lab">Lab</option>
-                        <option value="library">Library</option>
-                        <option value="exam">Exam</option>
-                        <option value="admission">Admission</option>
-                        <option value="transport">Transport</option>
-                        <option value="misc">Misc</option>
+                        <option value="">{{ $t('All Types') }}</option>
+                        <option value="tuition">{{ $t('Tuition') }}</option>
+                        <option value="lab">{{ $t('Lab') }}</option>
+                        <option value="library">{{ $t('Library') }}</option>
+                        <option value="exam">{{ $t('Exam') }}</option>
+                        <option value="admission">{{ $t('Admission') }}</option>
+                        <option value="transport">{{ $t('Transport') }}</option>
+                        <option value="misc">{{ $t('Misc') }}</option>
                     </select>
                 </div>
             </div>
@@ -98,25 +98,25 @@
                 <table v-else class="w-full">
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Invoice</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Invoice') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                                Student</th>
+                                {{ $t('Student') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                                Type</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Amount</th>
+                                {{ $t('Type') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Amount') }}</th>
                             <th
                                 class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                                Paid</th>
+                                {{ $t('Paid') }}</th>
                             <th
                                 class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
-                                Due</th>
+                                {{ $t('Due') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
-                                Due Date</th>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Action</th>
+                                {{ $t('Due Date') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Status') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -136,8 +136,7 @@
                             </td>
                             <td class="px-4 py-3 hidden md:table-cell">
                                 <span
-                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', feeTypeColor(inv.fee_type)]">{{
-                                        inv.fee_type }}</span>
+                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', feeTypeColor(inv.fee_type)]">{{ $t(inv.fee_type || '') }}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <span class="text-sm font-bold text-gray-900">৳{{ formatMoney(inv.net_amount) }}</span>
@@ -158,25 +157,24 @@
                             </td>
                             <td class="px-4 py-3">
                                 <span
-                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusColor(inv.status)]">{{
-                                        inv.status }}</span>
+                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', statusColor(inv.status)]">{{ $t(inv.status || '') }}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <button v-if="inv.status !== 'paid' && inv.status !== 'waived'"
                                     @click="openPayment(inv)"
                                     class="px-2 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">
-                                    Collect
+                                    {{ $t('Collect') }}
                                 </button>
                             </td>
                         </tr>
                         <tr v-if="!invoices.length">
-                            <td colspan="9" class="px-4 py-12 text-center text-gray-400 text-sm">No invoices found</td>
+                            <td colspan="9" class="px-4 py-12 text-center text-gray-400 text-sm">{{ $t('No invoices found') }}</td>
                         </tr>
                     </tbody>
                 </table>
                 <div v-if="invoicePagination.last_page > 1"
                     class="border-t border-gray-100 px-4 py-3 flex items-center justify-between">
-                    <p class="text-sm text-gray-500">{{ invoicePagination.total }} total</p>
+                    <p class="text-sm text-gray-500">{{ $t('{a} total', { a: invoicePagination.total }) }}</p>
                     <div class="flex gap-1">
                         <button @click="changeInvoicePage(invoicePagination.current_page - 1)"
                             :disabled="invoicePagination.current_page === 1"
@@ -195,10 +193,10 @@
         <!-- ── STRUCTURES TAB ── -->
         <div v-if="activeTab === 'structures'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <p class="text-sm text-gray-500">Define fee amounts per type</p>
+                <p class="text-sm text-gray-500">{{ $t('Define fee amounts per type') }}</p>
                 <button @click="openCreateStructure"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Add Structure
+                    <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Structure') }}
                 </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -207,8 +205,7 @@
                     <div class="flex items-start justify-between mb-3">
                         <div>
                             <span
-                                :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize mb-1', feeTypeColor(fs.fee_type)]">{{
-                                    fs.fee_type }}</span>
+                                :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize mb-1', feeTypeColor(fs.fee_type)]">{{ $t(fs.fee_type || '') }}</span>
                             <h3 class="text-sm font-bold text-gray-900">{{ fs.name }}</h3>
                             <p v-if="fs.program" class="text-xs text-gray-400 mt-0.5">{{ fs.program?.name }}</p>
                         </div>
@@ -227,15 +224,13 @@
                         <p class="text-2xl font-bold text-gray-900">৳{{ formatMoney(fs.amount) }}</p>
                         <div class="flex items-center gap-2">
                             <span v-if="fs.is_mandatory"
-                                class="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Mandatory</span>
+                                class="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded-full">{{ $t('Mandatory') }}</span>
                             <span
-                                :class="['text-xs px-2 py-0.5 rounded-full', fs.status === 'active' ? 'text-green-700 bg-green-50' : 'text-gray-500 bg-gray-100']">{{
-                                    fs.status }}</span>
+                                :class="['text-xs px-2 py-0.5 rounded-full', fs.status === 'active' ? 'text-green-700 bg-green-50' : 'text-gray-500 bg-gray-100']">{{ $t(fs.status || '') }}</span>
                         </div>
                     </div>
                 </div>
-                <div v-if="!structures.length" class="col-span-3 text-center py-12 text-gray-400 text-sm">No fee
-                    structures defined yet</div>
+                <div v-if="!structures.length" class="col-span-3 text-center py-12 text-gray-400 text-sm">{{ $t('No fee structures defined yet') }}</div>
             </div>
         </div>
 
@@ -243,7 +238,7 @@
         <div v-if="activeTab === 'defaulters'" class="space-y-4">
             <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
                 <UIcon name="i-heroicons-exclamation-triangle" class="w-5 h-5 text-red-600 shrink-0" />
-                <p class="text-sm text-red-700">Students with overdue invoices past due date</p>
+                <p class="text-sm text-red-700">{{ $t('Students with overdue invoices past due date') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                 <div v-if="loadingDefaulters" class="p-8 text-center">
@@ -253,17 +248,17 @@
                 <table v-else class="w-full">
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Student</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Student') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
-                                Invoice</th>
+                                {{ $t('Invoice') }}</th>
                             <th
                                 class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
-                                Type</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Due Amount
+                                {{ $t('Type') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Due Amount') }}
                             </th>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Due Date</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Action</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Due Date') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -282,8 +277,7 @@
                             </td>
                             <td class="px-4 py-3 hidden md:table-cell">
                                 <span
-                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', feeTypeColor(inv.fee_type)]">{{
-                                        inv.fee_type }}</span>
+                                    :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', feeTypeColor(inv.fee_type)]">{{ $t(inv.fee_type || '') }}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <span class="text-sm font-bold text-red-600">৳{{ formatMoney(inv.due_amount) }}</span>
@@ -293,11 +287,11 @@
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <button @click="openPayment(inv)"
-                                    class="px-2 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">Collect</button>
+                                    class="px-2 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">{{ $t('Collect') }}</button>
                             </td>
                         </tr>
                         <tr v-if="!defaulters.length">
-                            <td colspan="6" class="px-4 py-12 text-center text-gray-400 text-sm">No defaulters found 🎉
+                            <td colspan="6" class="px-4 py-12 text-center text-gray-400 text-sm">{{ $t('No defaulters found 🎉') }}
                             </td>
                         </tr>
                     </tbody>
@@ -312,7 +306,7 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Collect Payment</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Collect Payment') }}</h3>
                         <button @click="showPaymentModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -322,70 +316,70 @@
                         <!-- Invoice summary -->
                         <div class="bg-gray-50 rounded-xl p-4 space-y-2">
                             <div class="flex justify-between text-sm">
-                                <span class="text-gray-500">Invoice</span>
+                                <span class="text-gray-500">{{ $t('Invoice') }}</span>
                                 <span class="font-mono font-medium text-indigo-700">{{ payingInvoice.invoice_number
                                 }}</span>
                             </div>
                             <div class="flex justify-between text-sm">
-                                <span class="text-gray-500">Student</span>
+                                <span class="text-gray-500">{{ $t('Student') }}</span>
                                 <span class="font-medium">{{ payingInvoice.student?.name }}</span>
                             </div>
                             <div class="flex justify-between text-sm">
-                                <span class="text-gray-500">Description</span>
+                                <span class="text-gray-500">{{ $t('Description') }}</span>
                                 <span class="text-gray-700">{{ payingInvoice.description }}</span>
                             </div>
                             <div class="flex justify-between text-sm border-t border-gray-200 pt-2">
-                                <span class="text-gray-500">Net Amount</span>
+                                <span class="text-gray-500">{{ $t('Net Amount') }}</span>
                                 <span class="font-bold">৳{{ formatMoney(payingInvoice.net_amount) }}</span>
                             </div>
                             <div class="flex justify-between text-sm">
-                                <span class="text-gray-500">Already Paid</span>
+                                <span class="text-gray-500">{{ $t('Already Paid') }}</span>
                                 <span class="text-green-600 font-medium">৳{{ formatMoney(payingInvoice.paid_amount)
                                 }}</span>
                             </div>
                             <div class="flex justify-between text-sm font-bold">
-                                <span class="text-red-600">Due Amount</span>
+                                <span class="text-red-600">{{ $t('Due Amount') }}</span>
                                 <span class="text-red-600">৳{{ formatMoney(payingInvoice.due_amount) }}</span>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Payment Amount *</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Payment Amount *') }}</label>
                             <input v-model="payForm.amount" type="number" step="0.01" :max="payingInvoice.due_amount"
                                 :placeholder="`Max: ${payingInvoice.due_amount}`"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Payment Method *</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Payment Method *') }}</label>
                             <select v-model="payForm.payment_method"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                <option value="cash">Cash</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="bkash">bKash</option>
-                                <option value="nagad">Nagad</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="online">Online</option>
+                                <option value="cash">{{ $t('Cash') }}</option>
+                                <option value="bank_transfer">{{ $t('Bank Transfer') }}</option>
+                                <option value="bkash">{{ $t('bKash') }}</option>
+                                <option value="nagad">{{ $t('Nagad') }}</option>
+                                <option value="cheque">{{ $t('Cheque') }}</option>
+                                <option value="online">{{ $t('Online') }}</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Payment Date *</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Payment Date *') }}</label>
                             <input v-model="payForm.payment_date" type="text" placeholder="YYYY-MM-DD"
                                 autocomplete="new-password"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Remarks</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Remarks') }}</label>
                             <input v-model="payForm.remarks" autocomplete="new-password"
-                                placeholder="Optional remarks..."
+                                :placeholder="$t('Optional remarks...')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showPaymentModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handlePayment" :disabled="paying"
                             class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50">
-                            {{ paying ? 'Processing...' : 'Collect Payment' }}
+                            {{ paying ? $t('Processing...') : $t('Collect Payment') }}
                         </button>
                     </div>
                 </div>
@@ -398,7 +392,7 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">Create Invoice</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $t('Create Invoice') }}</h3>
                         <button @click="showInvoiceModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -407,9 +401,9 @@
                     <div class="p-6 space-y-4">
                         <input type="text" style="display:none" autocomplete="username" />
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Student *</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Student *') }}</label>
                             <input v-model="invoiceForm.studentSearch" @input="searchStudentsForInvoice" type="search"
-                                autocomplete="new-password" placeholder="Search student by name or ID..."
+                                autocomplete="new-password" :placeholder="$t('Search student by name or ID...')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             <div v-if="studentResults.length"
                                 class="mt-1 border border-gray-200 rounded-lg overflow-hidden shadow-sm">
@@ -433,49 +427,49 @@
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Fee Type *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Fee Type *') }}</label>
                                 <select v-model="invoiceForm.fee_type"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="tuition">Tuition</option>
-                                    <option value="lab">Lab</option>
-                                    <option value="library">Library</option>
-                                    <option value="exam">Exam</option>
-                                    <option value="admission">Admission</option>
-                                    <option value="transport">Transport</option>
-                                    <option value="misc">Misc</option>
+                                    <option value="tuition">{{ $t('Tuition') }}</option>
+                                    <option value="lab">{{ $t('Lab') }}</option>
+                                    <option value="library">{{ $t('Library') }}</option>
+                                    <option value="exam">{{ $t('Exam') }}</option>
+                                    <option value="admission">{{ $t('Admission') }}</option>
+                                    <option value="transport">{{ $t('Transport') }}</option>
+                                    <option value="misc">{{ $t('Misc') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Amount *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Amount *') }}</label>
                                 <input v-model="invoiceForm.amount" type="number" min="0" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Description *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Description *') }}</label>
                                 <input v-model="invoiceForm.description" autocomplete="new-password"
-                                    placeholder="e.g. Tuition Fee - Fall 2024"
+                                    :placeholder="$t('e.g. Tuition Fee - Fall 2024')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Semester *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Semester *') }}</label>
                                 <input v-model="invoiceForm.semester" autocomplete="new-password"
-                                    placeholder="Fall 2024"
+                                    :placeholder="$t('Fall 2024')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Academic Year *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Academic Year *') }}</label>
                                 <input v-model="invoiceForm.academic_year" autocomplete="new-password"
                                     placeholder="2024-2025"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Due Date *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Due Date *') }}</label>
                                 <input v-model="invoiceForm.due_date" type="text" autocomplete="new-password"
                                     placeholder="YYYY-MM-DD"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Discount</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Discount') }}</label>
                                 <input v-model="invoiceForm.discount" type="number" min="0" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
@@ -483,10 +477,10 @@
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showInvoiceModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleCreateInvoice" :disabled="creatingInvoice"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ creatingInvoice ? 'Creating...' : 'Create Invoice' }}
+                            {{ creatingInvoice ? $t('Creating...') : $t('Create Invoice') }}
                         </button>
                     </div>
                 </div>
@@ -500,8 +494,8 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-gray-900">{{ editingStructure ? 'Edit Fee Structure' :
-                            'Add Fee Structure' }}</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ editingStructure ? $t('Edit Fee Structure') :
+                            $t('Add Fee Structure') }}</h3>
                         <button @click="showStructureModal = false"
                             class="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                             <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
@@ -510,60 +504,60 @@
                     <div class="p-6 space-y-4">
                         <input type="text" style="display:none" autocomplete="username" />
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Name *</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Name *') }}</label>
                             <input v-model="structureForm.name" autocomplete="new-password"
-                                placeholder="e.g. Tuition Fee"
+                                :placeholder="$t('e.g. Tuition Fee')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Fee Type *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Fee Type *') }}</label>
                                 <select v-model="structureForm.fee_type"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="tuition">Tuition</option>
-                                    <option value="lab">Lab</option>
-                                    <option value="library">Library</option>
-                                    <option value="exam">Exam</option>
-                                    <option value="admission">Admission</option>
-                                    <option value="transport">Transport</option>
-                                    <option value="misc">Misc</option>
+                                    <option value="tuition">{{ $t('Tuition') }}</option>
+                                    <option value="lab">{{ $t('Lab') }}</option>
+                                    <option value="library">{{ $t('Library') }}</option>
+                                    <option value="exam">{{ $t('Exam') }}</option>
+                                    <option value="admission">{{ $t('Admission') }}</option>
+                                    <option value="transport">{{ $t('Transport') }}</option>
+                                    <option value="misc">{{ $t('Misc') }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Amount (৳) *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Amount (৳) *') }}</label>
                                 <input v-model="structureForm.amount" type="number" min="0" autocomplete="new-password"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Program</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Program') }}</label>
                                 <select v-model="structureForm.program_id"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="">All Programs</option>
+                                    <option value="">{{ $t('All Programs') }}</option>
                                     <option v-for="p in programs" :key="p.id" :value="p.id">{{ p.code }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Mandatory</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Mandatory') }}</label>
                                 <select v-model="structureForm.is_mandatory"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option :value="true">Yes</option>
-                                    <option :value="false">No</option>
+                                    <option :value="true">{{ $t('Yes') }}</option>
+                                    <option :value="false">{{ $t('No') }}</option>
                                 </select>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Description') }}</label>
                             <input v-model="structureForm.description" autocomplete="new-password"
-                                placeholder="Optional description"
+                                :placeholder="$t('Optional description')"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showStructureModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleSaveStructure" :disabled="savingStructure"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ savingStructure ? 'Saving...' : (editingStructure ? 'Save Changes' : 'Create') }}
+                            {{ savingStructure ? $t('Saving...') : (editingStructure ? $t('Save Changes') : $t('Create')) }}
                         </button>
                     </div>
                 </div>
@@ -575,6 +569,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -674,11 +669,11 @@ const openPayment = (inv) => {
 }
 
 const handlePayment = async () => {
-    if (!payForm.amount || payForm.amount <= 0) { toast.add({ title: 'Enter valid amount', color: 'error' }); return }
+    if (!payForm.amount || payForm.amount <= 0) { toast.add({ title: t('Enter valid amount'), color: 'error' }); return }
     paying.value = true
     try {
         await api.post(`/fees/invoices/${payingInvoice.value.id}/pay`, payForm)
-        toast.add({ title: 'Payment collected successfully', color: 'success' })
+        toast.add({ title: t('Payment collected successfully'), color: 'success' })
         showPaymentModal.value = false
         fetchInvoices(); fetchStats(); fetchDefaulters()
     } finally { paying.value = false }
@@ -708,11 +703,11 @@ const selectStudentForInvoice = (s) => {
 }
 
 const handleCreateInvoice = async () => {
-    if (!invoiceForm.student_profile_id || !invoiceForm.amount || !invoiceForm.due_date) { toast.add({ title: 'Fill all required fields', color: 'error' }); return }
+    if (!invoiceForm.student_profile_id || !invoiceForm.amount || !invoiceForm.due_date) { toast.add({ title: t('Fill all required fields'), color: 'error' }); return }
     creatingInvoice.value = true
     try {
         await api.post('/fees/invoices', { student_profile_id: invoiceForm.student_profile_id, fee_type: invoiceForm.fee_type, description: invoiceForm.description, amount: invoiceForm.amount, discount: invoiceForm.discount || 0, semester: invoiceForm.semester, academic_year: invoiceForm.academic_year, due_date: invoiceForm.due_date })
-        toast.add({ title: 'Invoice created', color: 'success' })
+        toast.add({ title: t('Invoice created'), color: 'success' })
         showInvoiceModal.value = false; fetchInvoices(); fetchStats()
     } finally { creatingInvoice.value = false }
 }
@@ -731,7 +726,7 @@ const openEditStructure = (fs) => {
 }
 
 const handleSaveStructure = async () => {
-    if (!structureForm.name || !structureForm.amount) { toast.add({ title: 'Fill required fields', color: 'error' }); return }
+    if (!structureForm.name || !structureForm.amount) { toast.add({ title: t('Fill required fields'), color: 'error' }); return }
     savingStructure.value = true
     try {
         if (editingStructure.value) await api.put(`/fees/structures/${editingStructure.value.id}`, structureForm)
@@ -743,7 +738,7 @@ const handleSaveStructure = async () => {
 
 const deleteStructure = async (fs) => {
     if (!confirm(`Delete "${fs.name}"?`)) return
-    try { await api.delete(`/fees/structures/${fs.id}`); toast.add({ title: 'Deleted', color: 'success' }); fetchStructures() } catch (err) { toast.add({ title: err?.data?.message || 'Failed to delete structure', color: 'error' }) }
+    try { await api.delete(`/fees/structures/${fs.id}`); toast.add({ title: t('Deleted'), color: 'success' }); fetchStructures() } catch (err) { toast.add({ title: err?.data?.message || t('Failed to delete structure'), color: 'error' }) }
 }
 
 watch(activeTab, (tab) => { if (tab === 'defaulters') fetchDefaulters() })

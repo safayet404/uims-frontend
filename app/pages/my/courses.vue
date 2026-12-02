@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-gray-900">My Courses</h2>
+      <h2 class="text-xl font-bold text-gray-900">{{ $t('My Courses') }}</h2>
       <p class="text-sm text-gray-500 mt-1">{{ termLabel }}</p>
     </div>
 
@@ -11,7 +11,7 @@
 
     <div v-else-if="!courses.length" class="bg-white rounded-xl border border-gray-200 p-12 text-center">
       <UIcon name="i-heroicons-book-open" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-      <p class="text-gray-500">You are not enrolled in any course this semester.</p>
+      <p class="text-gray-500">{{ $t('You are not enrolled in any course this semester.') }}</p>
     </div>
 
     <div v-else class="grid md:grid-cols-2 gap-4">
@@ -35,7 +35,7 @@
 
         <div class="mt-4">
           <div class="flex items-center justify-between text-sm">
-            <span class="text-gray-600">Attendance</span>
+            <span class="text-gray-600">{{ $t('Attendance') }}</span>
             <span :class="['font-semibold', attendanceTone(c.attendance_percent).text]">
               {{ c.attendance_percent !== null ? `${c.attendance_percent}%` : '—' }}
             </span>
@@ -53,7 +53,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['student'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['student', 'guardian'] })
 
 useUiStore().setPageTitle('My Courses')
 const api = useApi()

@@ -34,13 +34,13 @@
     <div class="grid lg:grid-cols-5 gap-6">
       <div class="lg:col-span-3 bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-gray-900">My classes</h3>
-          <NuxtLink to="/teach/courses" class="text-sm text-emerald-700 hover:underline">Open classes</NuxtLink>
+          <h3 class="font-semibold text-gray-900">{{ $t('My classes') }}</h3>
+          <NuxtLink to="/teach/courses" class="text-sm text-emerald-700 hover:underline">{{ $t('Open classes') }}</NuxtLink>
         </div>
         <div v-if="!data" class="space-y-3">
           <USkeleton v-for="i in 3" :key="i" class="h-14 w-full" />
         </div>
-        <p v-else-if="!data.courses.length" class="text-sm text-gray-400 py-6 text-center">No courses are assigned to you this semester.</p>
+        <p v-else-if="!data.courses.length" class="text-sm text-gray-400 py-6 text-center">{{ $t('No courses are assigned to you this semester.') }}</p>
         <ul v-else class="divide-y divide-gray-100">
           <li v-for="c in data.courses" :key="c.id">
             <NuxtLink :to="`/teach/courses/${c.id}`" class="py-3 flex items-center gap-4 group">
@@ -57,13 +57,13 @@
 
       <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-gray-900">Today's classes</h3>
+          <h3 class="font-semibold text-gray-900">{{ $t('Today\'s classes') }}</h3>
           <span class="text-xs text-gray-400">{{ data?.today }}</span>
         </div>
         <div v-if="!data" class="space-y-3">
           <USkeleton v-for="i in 2" :key="i" class="h-14 w-full" />
         </div>
-        <p v-else-if="!data.today_classes.length" class="text-sm text-gray-400 py-6 text-center">No classes today.</p>
+        <p v-else-if="!data.today_classes.length" class="text-sm text-gray-400 py-6 text-center">{{ $t('No classes today.') }}</p>
         <ul v-else class="space-y-2">
           <li v-for="s in data.today_classes" :key="s.course.code + s.start_time" class="rounded-lg bg-gray-50 px-3 py-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -72,7 +72,7 @@
             </div>
             <div class="flex items-center justify-between mt-1">
               <p class="text-xs text-gray-400">{{ [s.room, s.building].filter(Boolean).join(', ') || 'Room TBA' }}</p>
-              <NuxtLink :to="`/teach/courses/${s.course.id}?tab=attendance`" class="text-xs font-medium text-emerald-700 hover:underline">Take attendance →</NuxtLink>
+              <NuxtLink :to="`/teach/courses/${s.course.id}?tab=attendance`" class="text-xs font-medium text-emerald-700 hover:underline">{{ $t('Take attendance →') }}</NuxtLink>
             </div>
           </li>
         </ul>

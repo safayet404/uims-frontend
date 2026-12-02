@@ -4,8 +4,8 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Settings</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Configure system preferences and policies</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Settings') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Configure system preferences and policies') }}</p>
             </div>
         </div>
 
@@ -15,7 +15,7 @@
                 <button v-for="tab in tabs" :key="tab.key" @click="activeTab = tab.key"
                     :class="['w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left', activeTab === tab.key ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-100']">
                     <UIcon :name="tab.icon" class="w-4 h-4 shrink-0" />
-                    {{ tab.label }}
+                    {{ $t(tab.label) }}
                 </button>
             </div>
 
@@ -31,10 +31,16 @@
                 <div v-else-if="activeTab === 'general'"
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">General Settings</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Basic university information</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('General Settings') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Basic university information') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
+                        <!-- Logo: on the sign-in page, the sidebar and every PDF -->
+                        <ImageUpload
+                            v-if="auth.hasPermission('settings.edit')" :url="logoUrl" :label="$t('Logo')"
+                            endpoint="/settings/logo" remove-endpoint="/settings/logo"
+                            :hint="$t('Shown on the sign-in page, the menu, report cards, admit and ID cards and receipts. PNG with a clear background looks best.')"
+                            @changed="setLogo" />
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div v-for="key in generalKeys" :key="key">
                                 <label class="block text-xs font-medium text-gray-600 mb-1">{{ getLabel('general', key)
@@ -47,7 +53,7 @@
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveGroup('general')" :disabled="saving === 'general'"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving === 'general' ? 'Saving...' : 'Save General Settings' }}
+                            {{ saving === 'general' ? $t('Saving...') : $t('Save General Settings') }}
                         </button>
                     </div>
                 </div>
@@ -56,8 +62,8 @@
                 <div v-else-if="activeTab === 'academic'"
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Academic Settings</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Semester, grading and registration policies</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Academic Settings') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Semester, grading and registration policies') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -65,7 +71,7 @@
                                 <div v-if="val.type === 'boolean'"
                                     class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                                     <div>
-                                        <p class="text-sm font-medium text-gray-900">{{ val.label }}</p>
+                                        <p class="text-sm font-medium text-gray-900">{{ $t(val.label) }}</p>
                                         <p v-if="val.description" class="text-xs text-gray-500 mt-0.5">{{
                                             val.description }}</p>
                                     </div>
@@ -76,7 +82,7 @@
                                     </button>
                                 </div>
                                 <div v-else>
-                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ val.label }}</label>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t(val.label) }}</label>
                                     <input v-model="forms.academic[key]" autocomplete="new-password"
                                         :type="val.type === 'integer' ? 'number' : 'text'"
                                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
@@ -87,7 +93,7 @@
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveGroup('academic')" :disabled="saving === 'academic'"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving === 'academic' ? 'Saving...' : 'Save Academic Settings' }}
+                            {{ saving === 'academic' ? $t('Saving...') : $t('Save Academic Settings') }}
                         </button>
                     </div>
                 </div>
@@ -96,8 +102,8 @@
                 <div v-else-if="activeTab === 'security'"
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Security Settings</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Password policies and session management</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Security Settings') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Password policies and session management') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <div class="space-y-3">
@@ -105,7 +111,7 @@
                                 <div v-if="val.type === 'boolean'"
                                     class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                                     <div>
-                                        <p class="text-sm font-medium text-gray-900">{{ val.label }}</p>
+                                        <p class="text-sm font-medium text-gray-900">{{ $t(val.label) }}</p>
                                     </div>
                                     <button @click="forms.security[key] = !forms.security[key]"
                                         :class="['w-11 h-6 rounded-full transition-colors relative', forms.security[key] ? 'bg-indigo-600' : 'bg-gray-300']">
@@ -114,8 +120,7 @@
                                     </button>
                                 </div>
                                 <div v-else class="flex items-center gap-4">
-                                    <label class="w-56 text-sm font-medium text-gray-700 shrink-0">{{ val.label
-                                    }}</label>
+                                    <label class="w-56 text-sm font-medium text-gray-700 shrink-0">{{ $t(val.label) }}</label>
                                     <input v-model="forms.security[key]" type="number" min="0"
                                         class="w-28 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                                 </div>
@@ -125,7 +130,7 @@
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveGroup('security')" :disabled="saving === 'security'"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving === 'security' ? 'Saving...' : 'Save Security Settings' }}
+                            {{ saving === 'security' ? $t('Saving...') : $t('Save Security Settings') }}
                         </button>
                     </div>
                 </div>
@@ -134,15 +139,15 @@
                 <div v-else-if="activeTab === 'notifications'"
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Notification Settings</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Control what notifications are sent</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Notification Settings') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Control what notifications are sent') }}</p>
                     </div>
                     <div class="p-6 space-y-3">
                         <template v-for="(val, key) in allSettings.notifications" :key="key">
                             <div v-if="val.type === 'boolean'"
                                 class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                                 <div>
-                                    <p class="text-sm font-medium text-gray-900">{{ val.label }}</p>
+                                    <p class="text-sm font-medium text-gray-900">{{ $t(val.label) }}</p>
                                 </div>
                                 <button @click="forms.notifications[key] = !forms.notifications[key]"
                                     :class="['w-11 h-6 rounded-full transition-colors relative', forms.notifications[key] ? 'bg-green-500' : 'bg-gray-300']">
@@ -151,17 +156,17 @@
                                 </button>
                             </div>
                             <div v-else class="flex items-center gap-4">
-                                <label class="w-56 text-sm font-medium text-gray-700 shrink-0">{{ val.label }}</label>
+                                <label class="w-56 text-sm font-medium text-gray-700 shrink-0">{{ $t(val.label) }}</label>
                                 <input v-model="forms.notifications[key]" type="number" min="0"
                                     class="w-24 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
-                                <span class="text-xs text-gray-500">days</span>
+                                <span class="text-xs text-gray-500">{{ $t('days') }}</span>
                             </div>
                         </template>
                     </div>
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveGroup('notifications')" :disabled="saving === 'notifications'"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving === 'notifications' ? 'Saving...' : 'Save Notification Settings' }}
+                            {{ saving === 'notifications' ? $t('Saving...') : $t('Save Notification Settings') }}
                         </button>
                     </div>
                 </div>
@@ -170,12 +175,12 @@
                 <div v-else-if="activeTab === 'appearance'"
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">Appearance Settings</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">UI preferences and display options</p>
+                        <h3 class="text-base font-semibold text-gray-900">{{ $t('Appearance Settings') }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('UI preferences and display options') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-2">Primary Color</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-2">{{ $t('Primary Color') }}</label>
                             <div class="flex items-center gap-3">
                                 <div class="flex gap-2 flex-wrap">
                                     <button v-for="c in colorPresets" :key="c.value"
@@ -196,7 +201,7 @@
                             <div v-if="key === 'primary_color'" class="hidden"></div>
                             <div v-else-if="val.type === 'boolean'"
                                 class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
-                                <p class="text-sm font-medium text-gray-900">{{ val.label }}</p>
+                                <p class="text-sm font-medium text-gray-900">{{ $t(val.label) }}</p>
                                 <button @click="forms.appearance[key] = !forms.appearance[key]"
                                     :class="['w-11 h-6 rounded-full transition-colors relative', forms.appearance[key] ? 'bg-indigo-600' : 'bg-gray-300']">
                                     <span
@@ -204,15 +209,15 @@
                                 </button>
                             </div>
                             <div v-else class="flex items-center gap-4">
-                                <label class="w-48 text-sm font-medium text-gray-700 shrink-0">{{ val.label }}</label>
+                                <label class="w-48 text-sm font-medium text-gray-700 shrink-0">{{ $t(val.label) }}</label>
                                 <input v-if="val.type === 'integer'" v-model="forms.appearance[key]" type="number"
                                     min="1"
                                     class="w-24 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                                 <select v-else-if="key === 'sidebar_style'" v-model="forms.appearance[key]"
                                     class="w-36 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="default">Default</option>
-                                    <option value="compact">Compact</option>
-                                    <option value="minimal">Minimal</option>
+                                    <option value="default">{{ $t('Default') }}</option>
+                                    <option value="compact">{{ $t('Compact') }}</option>
+                                    <option value="minimal">{{ $t('Minimal') }}</option>
                                 </select>
                             </div>
                         </template>
@@ -220,7 +225,7 @@
                     <div class="flex justify-end px-6 py-4 border-t border-gray-100">
                         <button @click="saveGroup('appearance')" :disabled="saving === 'appearance'"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-                            {{ saving === 'appearance' ? 'Saving...' : 'Save Appearance Settings' }}
+                            {{ saving === 'appearance' ? $t('Saving...') : $t('Save Appearance Settings') }}
                         </button>
                     </div>
                 </div>
@@ -232,6 +237,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -240,6 +246,15 @@ const api = useApi()
 const toast = useToast()
 
 ui.setPageTitle('Settings')
+
+// The institution's logo (also in the sign-in config and the signed-in user)
+const auth = useAuthStore()
+const { config: appConfig } = useInstitution()
+const logoUrl = computed(() => appConfig.value.institution?.logo_url || null)
+const setLogo = (url) => {
+    appConfig.value = { ...appConfig.value, institution: { ...appConfig.value.institution, logo_url: url } }
+    if (auth.user?.institution) auth.updateUser({ institution: { ...auth.user.institution, logo_url: url } })
+}
 
 const loading = ref(false)
 const saving = ref('')
@@ -303,9 +318,9 @@ const saveGroup = async (group) => {
     saving.value = group
     try {
         const res = await api.put(`/settings/${group}`, { settings: forms[group] })
-        toast.add({ title: res.message || 'Settings saved', color: 'success' })
+        toast.add({ title: res.message || t('Settings saved'), color: 'success' })
     } catch {
-        toast.add({ title: 'Failed to save settings', color: 'error' })
+        toast.add({ title: t('Failed to save settings'), color: 'error' })
     } finally { saving.value = '' }
 }
 

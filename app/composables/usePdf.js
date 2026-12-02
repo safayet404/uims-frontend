@@ -3,10 +3,15 @@
 export const usePdf = () => {
   const config = useRuntimeConfig()
   const toast = useToast()
+  const { locale } = useLang()
 
   const fetchPdf = async (path) => {
     const res = await fetch(`${config.public.apiBase}${path}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('unicore_token')}`, Accept: 'application/json' },
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('unicore_token')}`, Accept: 'application/json', 'Accept-Language': locale.value,
+        // Guardians: the child whose report card it is
+        ...(localStorage.getItem('unicore_student') ? { 'X-Student': localStorage.getItem('unicore_student') } : {}),
+      },
     })
     if (!res.ok) {
       let message

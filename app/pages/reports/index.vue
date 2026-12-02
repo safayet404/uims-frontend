@@ -4,8 +4,8 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Reports</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Generate and export institutional reports</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Reports') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Generate and export institutional reports') }}</p>
             </div>
         </div>
 
@@ -13,7 +13,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div v-for="s in overviewCards" :key="s.label" :class="['rounded-xl border p-4', s.bg, s.border]">
                 <p :class="['text-2xl font-bold', s.color]">{{ s.value }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">{{ s.label }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $t(s.label) }}</p>
             </div>
         </div>
 
@@ -24,7 +24,7 @@
                 <div :class="['w-9 h-9 rounded-lg flex items-center justify-center mb-3', r.iconBg]">
                     <UIcon :name="r.icon" class="w-5 h-5" :class="r.iconColor" />
                 </div>
-                <p class="text-sm font-semibold text-gray-900">{{ r.label }}</p>
+                <p class="text-sm font-semibold text-gray-900">{{ $t(r.label) }}</p>
                 <p class="text-xs text-gray-500 mt-0.5">{{ r.desc }}</p>
             </button>
         </div>
@@ -34,27 +34,27 @@
 
             <!-- Report header with filters + export -->
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-wrap gap-3">
-                <h3 class="text-base font-semibold text-gray-900">{{ currentReportType?.label }} Report</h3>
+                <h3 class="text-base font-semibold text-gray-900">{{ $t(currentReportType?.label) }} Report</h3>
                 <div class="flex flex-wrap gap-2 items-center">
                     <!-- Filters per report -->
                     <template v-if="activeReport === 'students'">
                         <select v-model="reportFilters.department_id" @change="loadReport"
                             class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="">All Departments</option>
+                            <option value="">{{ $t('All Departments') }}</option>
                             <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }}</option>
                         </select>
                     </template>
                     <template v-if="['fees', 'exams', 'attendance'].includes(activeReport)">
                         <input v-model="reportFilters.semester" @change="loadReport" autocomplete="new-password"
-                            placeholder="Semester"
+                            :placeholder="$t('Semester')"
                             class="w-36 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-700" />
                         <input v-model="reportFilters.academic_year" @change="loadReport" autocomplete="new-password"
-                            placeholder="Acad. Year"
+                            :placeholder="$t('Acad. Year')"
                             class="w-28 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-700" />
                     </template>
                     <template v-if="activeReport === 'admissions'">
                         <input v-model="reportFilters.year" @change="loadReport" autocomplete="new-password"
-                            placeholder="Year"
+                            :placeholder="$t('Year')"
                             class="w-24 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-700" />
                     </template>
                     <button @click="loadReport"
@@ -64,7 +64,7 @@
                     <button @click="downloadPdf" :disabled="exporting"
                         class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
                         <UIcon name="i-heroicons-document-arrow-down" class="w-4 h-4" />
-                        {{ exporting ? 'Exporting...' : 'Download PDF' }}
+                        {{ exporting ? $t('Exporting...') : $t('Download PDF') }}
                     </button>
                 </div>
             </div>
@@ -76,11 +76,11 @@
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div v-for="s in studentSummaryCards" :key="s.label" class="bg-gray-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-gray-900">{{ s.value }}</p>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ s.label }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t(s.label) }}</p>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">By Department</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('By Department') }}</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                         <div v-for="d in reportData.by_department" :key="d.code" class="bg-indigo-50 rounded-lg p-3">
                             <p class="text-xs font-bold text-indigo-700">{{ d.code }}</p>
@@ -90,18 +90,18 @@
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Student List (top 50)</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('Student List (top 50)') }}</h4>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 border-y border-gray-200">
                                 <tr>
                                     <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">#</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Student ID</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Name</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Dept</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Semester</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Student ID') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Name') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Dept') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Semester') }}</th>
                                     <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">CGPA</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Status</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Status') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -115,8 +115,7 @@
                                         :class="s.cgpa >= 3.5 ? 'text-green-600' : s.cgpa >= 2.5 ? 'text-blue-600' : 'text-gray-600'">
                                         {{ s.cgpa || '—' }}</td>
                                     <td class="px-3 py-2"><span
-                                            class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-green-50 text-green-700 capitalize">{{
-                                                s.status }}</span></td>
+                                            class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-green-50 text-green-700 capitalize">{{ $t(s.status || '') }}</span></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -130,33 +129,33 @@
                     <div class="bg-green-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-green-600">৳{{ formatMoney(reportData.summary.total_collected)
                         }}</p>
-                        <p class="text-xs text-gray-500">Collected</p>
+                        <p class="text-xs text-gray-500">{{ $t('Collected') }}</p>
                     </div>
                     <div class="bg-red-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-red-600">৳{{ formatMoney(reportData.summary.total_pending) }}
                         </p>
-                        <p class="text-xs text-gray-500">Pending</p>
+                        <p class="text-xs text-gray-500">{{ $t('Pending') }}</p>
                     </div>
                     <div class="bg-indigo-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-indigo-600">{{ reportData.summary.collection_rate }}%</p>
-                        <p class="text-xs text-gray-500">Collection Rate</p>
+                        <p class="text-xs text-gray-500">{{ $t('Collection Rate') }}</p>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">By Fee Type</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('By Fee Type') }}</h4>
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 border-y border-gray-200">
                             <tr>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Type</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Invoiced</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Collected</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Pending</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Count</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Type') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Invoiced') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Collected') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Pending') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Count') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             <tr v-for="r in reportData.by_type" :key="r.fee_type" class="hover:bg-gray-50">
-                                <td class="px-3 py-2 capitalize font-medium text-gray-900">{{ r.fee_type }}</td>
+                                <td class="px-3 py-2 capitalize font-medium text-gray-900">{{ $t(r.fee_type || "") }}</td>
                                 <td class="px-3 py-2 text-right text-gray-600">৳{{ formatMoney(r.invoiced) }}</td>
                                 <td class="px-3 py-2 text-right text-green-600 font-medium">৳{{ formatMoney(r.collected)
                                 }}</td>
@@ -174,29 +173,29 @@
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div v-for="s in examSummaryCards" :key="s.label" class="bg-purple-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-purple-700">{{ s.value }}</p>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ s.label }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $t(s.label) }}</p>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Grade Distribution</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('Grade Distribution') }}</h4>
                     <div class="flex flex-wrap gap-2">
                         <div v-for="g in reportData.grade_distribution" :key="g.grade"
                             class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 border border-gray-200">
                             <span class="text-lg font-bold text-purple-700">{{ g.grade }}</span>
-                            <span class="text-sm text-gray-500">{{ g.count }} students</span>
+                            <span class="text-sm text-gray-500">{{ $t('{a} students', { a: g.count }) }}</span>
                         </div>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Top 10 Students</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('Top 10 Students') }}</h4>
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 border-y border-gray-200">
                             <tr>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">#</th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Name</th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Student ID</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Avg GPA</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Courses</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Name') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Student ID') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Avg GPA') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Courses') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -218,25 +217,25 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-amber-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-amber-600">{{ reportData.summary.total_sessions }}</p>
-                        <p class="text-xs text-gray-500">Sessions</p>
+                        <p class="text-xs text-gray-500">{{ $t('Sessions') }}</p>
                     </div>
                     <div class="bg-green-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-green-600">{{ reportData.summary.present }}</p>
-                        <p class="text-xs text-gray-500">Present</p>
+                        <p class="text-xs text-gray-500">{{ $t('Present') }}</p>
                     </div>
                     <div class="bg-red-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-red-600">{{ reportData.summary.absent }}</p>
-                        <p class="text-xs text-gray-500">Absent</p>
+                        <p class="text-xs text-gray-500">{{ $t('Absent') }}</p>
                     </div>
                     <div class="bg-indigo-50 rounded-xl p-3 text-center">
                         <p class="text-xl font-bold text-indigo-600">{{ reportData.summary.attendance_rate }}%</p>
-                        <p class="text-xs text-gray-500">Attendance Rate</p>
+                        <p class="text-xs text-gray-500">{{ $t('Attendance Rate') }}</p>
                     </div>
                 </div>
                 <!-- Attendance rate bar -->
                 <div class="bg-gray-50 rounded-xl p-4">
                     <div class="flex items-center justify-between text-sm mb-2">
-                        <span class="font-medium text-gray-700">Overall Attendance Rate</span>
+                        <span class="font-medium text-gray-700">{{ $t('Overall Attendance Rate') }}</span>
                         <span
                             :class="['font-bold', reportData.summary.attendance_rate >= 75 ? 'text-green-600' : 'text-red-600']">{{
                                 reportData.summary.attendance_rate }}%</span>
@@ -253,27 +252,27 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <div class="bg-cyan-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-cyan-600">{{ reportData.summary.total }}</p>
-                        <p class="text-xs text-gray-500">Total</p>
+                        <p class="text-xs text-gray-500">{{ $t('Total') }}</p>
                     </div>
                     <div class="bg-green-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-green-600">{{ reportData.summary.accepted }}</p>
-                        <p class="text-xs text-gray-500">Accepted</p>
+                        <p class="text-xs text-gray-500">{{ $t('Accepted') }}</p>
                     </div>
                     <div class="bg-indigo-50 rounded-xl p-3 text-center col-span-2">
                         <p class="text-xl font-bold text-indigo-600">{{ reportData.summary.accept_rate }}%</p>
-                        <p class="text-xs text-gray-500">Accept Rate</p>
+                        <p class="text-xs text-gray-500">{{ $t('Accept Rate') }}</p>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3">By Department</h4>
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">{{ $t('By Department') }}</h4>
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 border-y border-gray-200">
                             <tr>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">Department</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Applied</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Accepted</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Enrolled</th>
-                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">Rejected</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-500">{{ $t('Department') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Applied') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Accepted') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Enrolled') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-500">{{ $t('Rejected') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -295,7 +294,7 @@
         <!-- Empty state -->
         <div v-if="!activeReport" class="bg-white rounded-xl border border-gray-200 p-16 text-center">
             <UIcon name="i-heroicons-chart-pie" class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p class="text-gray-500">Select a report type above to get started</p>
+            <p class="text-gray-500">{{ $t('Select a report type above to get started') }}</p>
         </div>
 
     </div>
@@ -303,6 +302,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t, locale } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -391,10 +391,10 @@ const downloadPdf = async () => {
         if (reportFilters.year) params.append('year', reportFilters.year)
 
         const res = await fetch(`${config.public.apiBase}/reports/pdf/${activeReport.value}?${params}`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { 'Authorization': `Bearer ${token}`, 'Accept-Language': locale.value },
         })
 
-        if (!res.ok) { toast.add({ title: 'PDF export failed', color: 'error' }); return }
+        if (!res.ok) { toast.add({ title: t('PDF export failed'), color: 'error' }); return }
 
         const blob = await res.blob()
         const url = URL.createObjectURL(blob)
@@ -403,7 +403,7 @@ const downloadPdf = async () => {
         a.download = `${activeReport.value}-report-${new Date().toISOString().slice(0, 10)}.pdf`
         a.click()
         URL.revokeObjectURL(url)
-        toast.add({ title: 'PDF downloaded', color: 'success' })
+        toast.add({ title: t('PDF downloaded'), color: 'success' })
     } finally { exporting.value = false }
 }
 

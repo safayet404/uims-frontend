@@ -3,12 +3,12 @@
 
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Departments</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Manage university departments</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $t('Departments') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage university departments') }}</p>
             </div>
             <button @click="openCreate"
                 class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
-                <UIcon name="i-heroicons-plus" class="w-4 h-4" /> Add Department
+                <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Department') }}
             </button>
         </div>
 
@@ -69,67 +69,67 @@
                         <input type="text" style="display:none" autocomplete="username" />
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Department Name *</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Department Name *') }}</label>
                                 <input v-model="form.name" autocomplete="new-password"
-                                    placeholder="e.g. Computer Science & Engineering"
+                                    :placeholder="$t('e.g. Computer Science & Engineering')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                                 <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Code *</label>
-                                <input v-model="form.code" autocomplete="new-password" placeholder="e.g. CSE"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Code *') }}</label>
+                                <input v-model="form.code" autocomplete="new-password" :placeholder="$t('e.g. CSE')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 uppercase" />
                                 <p v-if="errors.code" class="text-red-500 text-xs mt-1">{{ errors.code }}</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Short Name</label>
-                                <input v-model="form.short_name" autocomplete="new-password" placeholder="e.g. CSE"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Short Name') }}</label>
+                                <input v-model="form.short_name" autocomplete="new-password" :placeholder="$t('e.g. CSE')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Head of Department</label>
-                                <input v-model="form.head_name" autocomplete="new-password" placeholder="Dr. Name"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Head of Department') }}</label>
+                                <input v-model="form.head_name" autocomplete="new-password" :placeholder="$t('Dr. Name')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Email') }}</label>
                                 <input v-model="form.email" type="text" inputmode="email" autocomplete="new-password"
                                     placeholder="dept@unicore.edu"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Phone') }}</label>
                                 <input v-model="form.phone" autocomplete="new-password" placeholder="+880..."
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Building</label>
-                                <input v-model="form.building" autocomplete="new-password" placeholder="Block A"
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Building') }}</label>
+                                <input v-model="form.building" autocomplete="new-password" :placeholder="$t('Block A')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Room</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Room') }}</label>
                                 <input v-model="form.room" autocomplete="new-password" placeholder="101"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Status') }}</label>
                                 <select v-model="form.status"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active">{{ $t('Active') }}</option>
+                                    <option value="inactive">{{ $t('Inactive') }}</option>
                                 </select>
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
-                                <textarea v-model="form.description" rows="2" placeholder="Brief description..."
+                                <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Description') }}</label>
+                                <textarea v-model="form.description" rows="2" :placeholder="$t('Brief description...')"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900 resize-none"></textarea>
                             </div>
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleSubmit" :disabled="saving"
                             class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                             {{ saving ? 'Saving...' : (editingDept ? 'Save Changes' : 'Create') }}
@@ -145,15 +145,14 @@
                 style="background:rgba(0,0,0,0.5)">
                 <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md" @click.stop>
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-lg font-semibold text-red-600">Delete Department</h3>
+                        <h3 class="text-lg font-semibold text-red-600">{{ $t('Delete Department') }}</h3>
                     </div>
                     <div class="p-6">
-                        <p class="text-sm text-gray-600">Delete <strong>{{ deletingDept?.name }}</strong>? This cannot
-                            be undone.</p>
+                        <p class="text-sm text-gray-600">{{ $t('Delete') }} <strong>{{ deletingDept?.name }}</strong>{{ $t('? This cannot be undone.') }}</p>
                     </div>
                     <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                         <button @click="showDeleteModal = false"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">{{ $t('Cancel') }}</button>
                         <button @click="handleDelete" :disabled="deleting"
                             class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
                             {{ deleting ? 'Deleting...' : 'Delete' }}
@@ -167,6 +166,7 @@
 
 <script setup>
 import { useUiStore } from '~/stores/ui'
+const { t } = useLang()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -234,10 +234,10 @@ const handleDelete = async () => {
     deleting.value = true
     try {
         await api.delete(`/departments/${deletingDept.value.id}`)
-        toast.add({ title: 'Department deleted', color: 'success' })
+        toast.add({ title: t('Department deleted'), color: 'success' })
         showDeleteModal.value = false; fetchDepartments()
     } catch (err) {
-        toast.add({ title: err?.data?.message || 'Cannot delete', color: 'error' })
+        toast.add({ title: err?.data?.message || t('Cannot delete'), color: 'error' })
     } finally { deleting.value = false }
 }
 
