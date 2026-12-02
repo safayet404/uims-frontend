@@ -1764,4 +1764,8 @@ export default {
   'Book sale': 'বই বিক্রি',
   'Uniform sale': 'ইউনিফর্ম বিক্রি',
   'Grant': 'সরকারি/অন্যান্য অনুদান',
+  'Roll {a}': 'রোল {a}',
+  'Class / Section': 'শ্রেণি / শাখা',
+  'No batch': 'কোনো ব্যাচে নেই',
+  'No section': 'কোনো শাখায় নেই',
 }

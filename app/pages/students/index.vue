@@ -38,7 +38,7 @@
                         :placeholder="$t('Search name, email, student ID...')"
                         class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
                 </div>
-                <select v-model="filters.department_id" @change="fetchStudents"
+                <select v-if="isUniversity" v-model="filters.department_id" @change="fetchStudents"
                     class="w-48 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
                     <option value="">{{ $t('All Departments') }}</option>
                     <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }} — {{ d.name }}</option>
@@ -52,10 +52,15 @@
                     <option value="graduated">{{ $t('Graduated') }}</option>
                     <option value="dropped">{{ $t('Dropped') }}</option>
                 </select>
-                <select v-model="filters.batch" @change="fetchStudents"
+                <select v-if="isUniversity" v-model="filters.batch" @change="fetchStudents"
                     class="w-32 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
                     <option value="">{{ $t('All Batches') }}</option>
                     <option v-for="b in batches" :key="b" :value="b">{{ b }}</option>
+                </select>
+                <select v-else v-model="filters.student_group_id" @change="fetchStudents"
+                    class="w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                    <option value="">{{ isCoaching ? $t('All Batches') : $t('All Sections') }}</option>
+                    <option v-for="g in groups" :key="g.id" :value="g.id">{{ groupLabel(g) }}</option>
                 </select>
                 <button v-if="hasFilters" @click="clearFilters"
                     class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">{{ $t('Clear') }}</button>
@@ -79,15 +84,25 @@
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">
                             {{ $t('Student ID') }}</th>
-                        <th
-                            class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-                            {{ $t('Department') }}</th>
-                        <th
-                            class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                            {{ $t('Batch / Sem') }}</th>
-                        <th
-                            class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                            CGPA</th>
+                        <template v-if="isUniversity">
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
+                                {{ $t('Department') }}</th>
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                                {{ $t('Batch / Sem') }}</th>
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                                CGPA</th>
+                        </template>
+                        <template v-else>
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
+                                {{ isCoaching ? $t('Batches') : $t('Class / Section') }}</th>
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                                {{ $t('Guardian phone') }}</th>
+                        </template>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             {{ $t('Status') }}</th>
                         <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -111,20 +126,36 @@
                                 class="text-xs font-mono font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">{{
                                     s.student_id }}</span>
                         </td>
-                        <td class="px-4 py-3 hidden sm:table-cell">
-                            <div>
-                                <p class="text-xs font-medium text-gray-900">{{ s.department?.code || '—' }}</p>
-                                <p class="text-xs text-gray-400">{{ s.program?.code || '—' }}</p>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 hidden lg:table-cell">
-                            <p class="text-xs text-gray-700">{{ s.batch || '—' }}</p>
-                            <p class="text-xs text-gray-400">{{ $t('{a} sem', { a: s.semester || '—' }) }}</p>
-                        </td>
-                        <td class="px-4 py-3 hidden lg:table-cell">
-                            <span v-if="s.cgpa" :class="['text-sm font-bold', cgpaColor(s.cgpa)]">{{ s.cgpa }}</span>
-                            <span v-else class="text-xs text-gray-400">N/A</span>
-                        </td>
+                        <template v-if="isUniversity">
+                            <td class="px-4 py-3 hidden sm:table-cell">
+                                <div>
+                                    <p class="text-xs font-medium text-gray-900">{{ s.department?.code || '—' }}</p>
+                                    <p class="text-xs text-gray-400">{{ s.program?.code || '—' }}</p>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 hidden lg:table-cell">
+                                <p class="text-xs text-gray-700">{{ s.batch || '—' }}</p>
+                                <p class="text-xs text-gray-400">{{ $t('{a} sem', { a: s.semester || '—' }) }}</p>
+                            </td>
+                            <td class="px-4 py-3 hidden lg:table-cell">
+                                <span v-if="s.cgpa" :class="['text-sm font-bold', cgpaColor(s.cgpa)]">{{ s.cgpa }}</span>
+                                <span v-else class="text-xs text-gray-400">N/A</span>
+                            </td>
+                        </template>
+                        <template v-else>
+                            <td class="px-4 py-3 hidden sm:table-cell">
+                                <div v-if="s.groups?.length" class="space-y-0.5">
+                                    <p v-for="g in s.groups" :key="g.id" class="text-xs text-gray-900">
+                                        <NuxtLink :to="`/groups/${g.id}`" class="font-medium hover:text-indigo-600">{{ groupLabel(g) }}</NuxtLink>
+                                        <span class="text-gray-400"> · {{ $t('Roll {a}', { a: g.roll }) }}</span>
+                                    </p>
+                                </div>
+                                <span v-else class="text-xs text-gray-400">{{ isCoaching ? $t('No batch') : $t('No section') }}</span>
+                            </td>
+                            <td class="px-4 py-3 hidden lg:table-cell">
+                                <p class="text-xs text-gray-700">{{ s.guardian_phone || '—' }}</p>
+                            </td>
+                        </template>
                         <td class="px-4 py-3">
                             <span
                                 :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', academicStatusClass(s.academic_status)]">
@@ -404,7 +435,15 @@
 
                         <!-- Info sections -->
                         <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-indigo-50 rounded-xl p-3 col-span-2">
+                            <div v-if="!isUniversity" class="bg-indigo-50 rounded-xl p-3 col-span-2">
+                                <p class="text-xs font-semibold text-indigo-600 mb-2">{{ isCoaching ? $t('Batches') : $t('Class / Section') }}</p>
+                                <p v-for="g in viewingStudent.groups || []" :key="g.id" class="text-xs text-gray-900">
+                                    <span class="font-medium">{{ groupLabel(g) }}</span>
+                                    <span class="text-gray-400"> · {{ $t('Roll {a}', { a: g.roll }) }}</span>
+                                </p>
+                                <p v-if="!viewingStudent.groups?.length" class="text-xs text-gray-400">{{ isCoaching ? $t('No batch') : $t('No section') }}</p>
+                            </div>
+                            <div v-else class="bg-indigo-50 rounded-xl p-3 col-span-2">
                                 <p class="text-xs font-semibold text-indigo-600 mb-2">{{ $t('Academic') }}</p>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     <div>
@@ -531,7 +570,7 @@ definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
 const auth = useAuthStore()
 const ui = useUiStore()
-const { isUniversity } = useInstitution()
+const { isUniversity, isCoaching } = useInstitution()
 const api = useApi()
 const toast = useToast()
 
@@ -557,7 +596,10 @@ const viewingStudent = ref(null)
 const deletingStudent = ref(null)
 const errors = ref({})
 
-const filters = reactive({ search: '', department_id: '', academic_status: '', batch: '', page: 1 })
+const filters = reactive({ search: '', department_id: '', academic_status: '', batch: '', student_group_id: '', page: 1 })
+const groups = ref([])
+// "Class 6 – A" for a section, the batch name for a coaching batch
+const groupLabel = (g) => g.kind === 'batch' ? g.name : `${t((g.class_level?.name ?? g.class_level) || 'Class')} – ${g.name}`
 
 const form = reactive({
     name: '', email: '', phone: '', gender: '', date_of_birth: '', password: '',
@@ -580,7 +622,7 @@ const semesters = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'
 const batches = ['2019', '2020', '2021', '2022', '2023', '2024', '2025']
 
 // ── Computed ──────────────────────────────────────────────────
-const hasFilters = computed(() => filters.search || filters.department_id || filters.academic_status || filters.batch)
+const hasFilters = computed(() => filters.search || filters.department_id || filters.academic_status || filters.batch || filters.student_group_id)
 
 const filteredPrograms = computed(() =>
     form.department_id ? programs.value.filter(p => p.department_id == form.department_id) : programs.value
@@ -605,7 +647,8 @@ const viewFields = computed(() => !viewingStudent.value ? [] : [
     { label: 'Gender', value: viewingStudent.value.gender },
     { label: 'Date of Birth', value: viewingStudent.value.date_of_birth },
     { label: 'Blood Group', value: viewingStudent.value.blood_group },
-    { label: 'Section', value: viewingStudent.value.section },
+    // schools and coaching centres show the section/batch above instead
+    ...(isUniversity.value ? [{ label: 'Section', value: viewingStudent.value.section }] : []),
     { label: 'Admission', value: viewingStudent.value.admission_date },
     { label: 'Nationality', value: viewingStudent.value.nationality },
     { label: 'Religion', value: viewingStudent.value.religion },
@@ -639,6 +682,7 @@ const fetchStudents = async () => {
             department_id: filters.department_id || undefined,
             academic_status: filters.academic_status || undefined,
             batch: filters.batch || undefined,
+            student_group_id: filters.student_group_id || undefined,
             page: filters.page,
         })
         students.value = res.data || []
@@ -658,10 +702,15 @@ const fetchPrograms = async () => {
     try { const res = await api.get('/programs', { all: true }); programs.value = res.data || [] } catch { }
 }
 
+const fetchGroups = async () => {
+    if (isUniversity.value) return
+    try { const res = await api.get('/student-groups'); groups.value = res.data || [] } catch { }
+}
+
 const loadPrograms = () => { form.program_id = '' }
 
 const changePage = (p) => { filters.page = p; fetchStudents() }
-const clearFilters = () => { Object.assign(filters, { search: '', department_id: '', academic_status: '', batch: '', page: 1 }); fetchStudents() }
+const clearFilters = () => { Object.assign(filters, { search: '', department_id: '', academic_status: '', batch: '', student_group_id: '', page: 1 }); fetchStudents() }
 
 // ── CRUD ──────────────────────────────────────────────────────
 const openCreate = () => {
@@ -755,6 +804,6 @@ const handleExport = async () => {
 }
 
 onMounted(async () => {
-    await Promise.all([fetchStudents(), fetchStats(), fetchDepartments(), fetchPrograms()])
+    await Promise.all([fetchStudents(), fetchStats(), fetchDepartments(), fetchPrograms(), fetchGroups()])
 })
 </script>
