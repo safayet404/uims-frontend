@@ -624,6 +624,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 const ui = useUiStore(); const api = useApi(); const toast = useToast()
 const { isUniversity } = useInstitution()
@@ -723,7 +724,7 @@ const handleSaveBook = async () => {
     finally { savingBook.value = false }
 }
 const deleteBook = async (b) => {
-    if (!confirm(`Delete "${b.title}"?`)) return
+    if (!await ask(t('Delete "{name}"?', { name: b.title }), { title: 'Delete book?', confirmLabel: 'Delete', danger: true })) return
     try { await api.delete(`/library/books/${b.id}`); toast.add({ title: t('Deleted'), color: 'success' }); fetchBooks(); fetchStats() }
     catch (err) { toast.add({ title: err?.data?.message || t('Cannot delete'), color: 'error' }) }
 }

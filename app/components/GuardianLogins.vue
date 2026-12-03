@@ -84,6 +84,7 @@ const props = defineProps({
 const api = useApi()
 const toast = useToast()
 const { t } = useLang()
+const { ask } = useConfirm()
 const { code } = useInstitution()
 
 const rows = ref(null)
@@ -109,7 +110,7 @@ const createMissing = async () => {
 }
 
 const newPassword = async (r) => {
-  if (!confirm(t('Give {name} a new temporary password? Their current password stops working.', { name: r.account.name }))) return
+  if (!await ask(t('Give {name} a new temporary password? Their current password stops working.', { name: r.account.name }), { title: 'Reset password?', confirmLabel: 'Reset password', danger: true })) return
   const res = await api.post(`/student-groups/${props.group.id}/guardians/${r.account.id}/password`)
   credentials.value = [res.credentials]
   load()

@@ -148,6 +148,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['faculty'] })
 
@@ -260,7 +261,7 @@ const saveGrades = async () => {
 }
 
 const publishGrades = async () => {
-  if (!confirm(`Publish results for ${course.value.code}? Students will see their grades immediately.`)) return
+  if (!await ask(t('Publish results for {code}? Students will see their grades immediately.', { code: course.value.code }), { title: 'Publish results?', confirmLabel: 'Publish' })) return
   publishing.value = true
   try {
     if (!(await saveGrades())) return

@@ -142,6 +142,7 @@ useUiStore().setPageTitle('Year-end promotion')
 const api = useApi()
 const toast = useToast()
 const { t } = useLang()
+const { ask } = useConfirm()
 
 const thisYear = new Date().getFullYear()
 const years = [thisYear, thisYear - 1, thisYear + 1, thisYear - 2].map(String)
@@ -245,7 +246,7 @@ const prepare = async (forLevelId) => {
 
 const confirmPromotion = async () => {
   const n = pending.value.length
-  if (!confirm(t('Apply these decisions for {n} students of {class} {year}? They will be placed in their {to} sections.', { n, class: t(data.value.class_level.name), year: data.value.academic_year, to: data.value.to_year }))) return
+  if (!await ask(t('Apply these decisions for {n} students of {class} {year}? They will be placed in their {to} sections.', { n, class: t(data.value.class_level.name), year: data.value.academic_year, to: data.value.to_year }), { title: 'Apply promotions?', confirmLabel: 'Apply' })) return
   saving.value = true
   try {
     const res = await api.post('/promotions', {

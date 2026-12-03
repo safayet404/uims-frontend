@@ -399,6 +399,7 @@
 import dayjs from 'dayjs'
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -562,7 +563,7 @@ const handleResetPassword = async () => {
 }
 
 const bulkAction = async (action) => {
-    if (!confirm(`${action} ${selected.value.length} users?`)) return
+    if (!await ask(t('{action} {n} selected users?', { action: t(action.charAt(0).toUpperCase() + action.slice(1)), n: selected.value.length }), { confirmLabel: action.charAt(0).toUpperCase() + action.slice(1), danger: ['delete', 'suspend', 'deactivate'].includes(action) })) return
     try {
         await api.post('/users/bulk-action', { action, user_ids: selected.value })
         toast.add({ title: `Bulk ${action} done`, color: 'success' })

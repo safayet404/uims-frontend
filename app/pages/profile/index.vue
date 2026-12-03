@@ -272,6 +272,7 @@
 import { useAuthStore } from '~/stores/auth'
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -410,7 +411,7 @@ const fetchActivity = async () => {
 }
 
 const confirmLogoutAll = async () => {
-    if (!confirm(t('This will log you out of all devices. Continue?'))) return
+    if (!await ask(t('This will log you out of all devices. Continue?'), { title: 'Log out everywhere?', confirmLabel: 'Log out', danger: true })) return
     await auth.logout()
     navigateTo('/login')
 }

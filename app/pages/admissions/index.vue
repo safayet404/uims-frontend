@@ -583,6 +583,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -748,7 +749,7 @@ const handleReject = async () => {
 }
 
 const enrollApplicant = async (a) => {
-    if (!confirm(`Enroll ${a.full_name} as a student? This will create a user account and student profile.`)) return
+    if (!await ask(t('Enroll {name} as a student? This will create a user account and student profile.', { name: a.full_name }), { title: 'Enroll as Student', confirmLabel: 'Enroll' })) return
     try {
         const res = await api.post(`/admissions/${a.id}/enroll`)
         credentials.value = { name: a.full_name, ...res.credentials }

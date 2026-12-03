@@ -358,6 +358,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -487,7 +488,7 @@ const handleSubmit = async () => {
 const viewSlot = (s) => { viewingSlot.value = s; showViewModal.value = true }
 
 const deleteSlot = async (s) => {
-    if (!confirm(`Delete ${s.course?.code} slot on ${s.day_of_week}?`)) return
+    if (!await ask(t('Delete the {code} class on {day}?', { code: s.course?.code, day: t(s.day_of_week.charAt(0).toUpperCase() + s.day_of_week.slice(1)) }), { title: 'Delete class?', confirmLabel: 'Delete', danger: true })) return
     try {
         await api.delete(`/timetable/${s.id}`)
         toast.add({ title: t('Slot deleted'), color: 'success' })

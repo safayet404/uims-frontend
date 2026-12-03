@@ -114,6 +114,7 @@ const toast = useToast()
 const { can } = usePermission()
 const canManage = computed(() => can('classes.manage'))
 const { t } = useLang()
+const { ask } = useConfirm()
 const field = 'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900'
 
 const subjects = ref(null)
@@ -145,7 +146,7 @@ const save = async () => {
 }
 
 const remove = async (s) => {
-  if (!confirm(t('Delete {name}?', { name: s.name }))) return
+  if (!await ask(t('Delete {name}?', { name: s.name }), { title: 'Delete subject?', confirmLabel: 'Delete', danger: true })) return
   try {
     await api.delete(`/subjects/${s.id}`)
     await load()

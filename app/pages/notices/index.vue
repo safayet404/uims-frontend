@@ -138,6 +138,7 @@ const api = useApi()
 const toast = useToast()
 const auth = useAuthStore()
 const { t, isBn } = useLang()
+const { ask } = useConfirm()
 const { isCoaching } = useInstitution()
 const field = 'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900'
 
@@ -251,7 +252,7 @@ const toggle = async (n) => {
 }
 
 const remove = async (n) => {
-  if (!confirm(t('Delete the notice "{title}"?', { title: n.title }))) return
+  if (!await ask(t('Delete the notice "{title}"?', { title: n.title }), { title: 'Delete notice?', confirmLabel: 'Delete', danger: true })) return
   await api.delete(`/notices/${n.id}`)
   load()
 }

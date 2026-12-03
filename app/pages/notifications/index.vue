@@ -256,6 +256,7 @@
 import { useUiStore } from '~/stores/ui'
 import { useAuthStore } from '~/stores/auth'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -325,7 +326,7 @@ const markAllRead = async () => {
 }
 
 const clearRead = async () => {
-    if (!confirm(t('Clear all read notifications?'))) return
+    if (!await ask(t('Clear all read notifications?'), { title: 'Clear notifications?', confirmLabel: 'Clear', danger: true })) return
     try {
         await api.delete('/notifications/clear-all')
         toast.add({ title: t('Read notifications cleared'), color: 'success' })

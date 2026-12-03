@@ -337,6 +337,7 @@ const pdf = usePdf()
 const { can } = usePermission()
 const { isCoaching, terms } = useInstitution()
 const { t } = useLang()
+const { ask } = useConfirm()
 const { gradeTone } = useAcademicFormat()
 const canManage = computed(() => can('classes.manage'))
 
@@ -454,7 +455,7 @@ const saveRemarks = async () => {
 }
 
 const setPublished = async (publish) => {
-  if (publish && !confirm(t('Publish the results? Marks and remarks will be locked.'))) return
+  if (publish && !await ask(t('Publish the results? Marks and remarks will be locked.'), { title: 'Publish results?', confirmLabel: 'Publish' })) return
   busy.value = true
   try {
     const res = await api.post(`/term-exams/${exam.value.id}/${publish ? 'publish' : 'unpublish'}`)

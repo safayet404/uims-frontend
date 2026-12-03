@@ -189,6 +189,7 @@ const toast = useToast()
 const auth = useAuthStore()
 const pdf = usePdf()
 const { t, isBn } = useLang()
+const { ask } = useConfirm()
 const inline = 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900'
 const field = 'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900'
 
@@ -271,7 +272,7 @@ const save = async () => {
 }
 
 const remove = async (e) => {
-  if (!confirm(t('Delete this entry of {amount}?', { amount: money(e.amount) }))) return
+  if (!await ask(t('Delete this entry of {amount}?', { amount: money(e.amount) }), { title: 'Delete entry?', confirmLabel: 'Delete', danger: true })) return
   await api.delete(`/accounts/entries/${e.id}`)
   load()
 }

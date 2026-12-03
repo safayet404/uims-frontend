@@ -283,6 +283,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -424,7 +425,7 @@ const handleReject = async () => {
 }
 
 const dropOne = async (e) => {
-    if (!confirm(`Drop ${e.student?.name} from ${e.course?.code}?`)) return
+    if (!await ask(t('Drop {name} from {code}?', { name: e.student?.name, code: e.course?.code }), { title: 'Drop enrollment?', confirmLabel: 'Drop', danger: true })) return
     try {
         await api.patch(`/enrollments/${e.id}/drop`)
         toast.add({ title: t('Enrollment dropped'), color: 'success' })

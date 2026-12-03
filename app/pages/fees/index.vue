@@ -570,6 +570,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -737,7 +738,7 @@ const handleSaveStructure = async () => {
 }
 
 const deleteStructure = async (fs) => {
-    if (!confirm(`Delete "${fs.name}"?`)) return
+    if (!await ask(t('Delete "{name}"?', { name: fs.name }), { title: 'Delete fee structure?', confirmLabel: 'Delete', danger: true })) return
     try { await api.delete(`/fees/structures/${fs.id}`); toast.add({ title: t('Deleted'), color: 'success' }); fetchStructures() } catch (err) { toast.add({ title: err?.data?.message || t('Failed to delete structure'), color: 'error' }) }
 }
 

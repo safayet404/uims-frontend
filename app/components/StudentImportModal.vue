@@ -180,6 +180,7 @@ const api = useApi()
 const toast = useToast()
 const config = useRuntimeConfig()
 const { t, locale } = useLang()
+const { ask } = useConfirm()
 const { code } = useInstitution()
 
 const step = ref('choose')
@@ -206,9 +207,9 @@ const reset = () => {
 }
 watch(open, (v) => { if (v) reset() })
 
-const close = () => {
+const close = async () => {
   if (step.value === 'importing') return
-  if (step.value === 'done' && newCount.value && !confirm(t('Close? The temporary passwords will not be shown again.'))) return
+  if (step.value === 'done' && newCount.value && !await ask(t('Close? The temporary passwords will not be shown again.'), { title: 'Close the import?', confirmLabel: 'Close', danger: true })) return
   open.value = false
 }
 

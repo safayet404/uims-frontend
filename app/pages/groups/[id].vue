@@ -336,6 +336,7 @@ const { can } = usePermission()
 const canManage = computed(() => can('classes.manage'))
 const { isSchool } = useInstitution()
 const { t } = useLang()
+const { ask } = useConfirm()
 const pdf = usePdf()
 
 // ID cards (PDF): the whole group, or one student when a member is given
@@ -409,7 +410,7 @@ const updateMember = async (m, changes) => {
 }
 
 const removeMember = async (m) => {
-  if (!confirm(t('Remove {name} from {group}?', { name: m.name, group: group.value.display_name }))) return
+  if (!await ask(t('Remove {name} from {group}?', { name: m.name, group: group.value.display_name }), { title: 'Remove student?', confirmLabel: 'Remove', danger: true })) return
   try {
     await api.delete(`/student-groups/${group.value.id}/members/${m.id}`)
     await load()
@@ -448,7 +449,7 @@ const addStudents = async () => {
 }
 
 const remove = async () => {
-  if (!confirm(t('Delete {name}?', { name: group.value.display_name }))) return
+  if (!await ask(t('Delete {name}?', { name: group.value.display_name }), { confirmLabel: 'Delete', danger: true })) return
   try {
     await api.delete(`/student-groups/${group.value.id}`)
     router.push(backLink.value)

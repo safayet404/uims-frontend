@@ -150,6 +150,7 @@
 <script setup>
 import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
+const { ask } = useConfirm()
 
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
@@ -227,7 +228,7 @@ const saveGrades = async () => {
 }
 
 const publishGrades = async () => {
-    if (!confirm(t('Publish all grades for this course? Students will be able to see them.'))) return
+    if (!await ask(t('Publish all grades for this course? Students will be able to see them.'), { title: 'Publish grades?', confirmLabel: 'Publish' })) return
     publishing.value = true
     try {
         const res = await api.post('/grades/publish', { course_id: gradeForm.course_id, semester: gradeForm.semester, academic_year: gradeForm.academic_year })

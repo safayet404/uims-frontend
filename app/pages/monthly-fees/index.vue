@@ -98,6 +98,7 @@ const { can } = usePermission()
 const { terms } = useInstitution()
 const { money } = useAcademicFormat()
 const { t, isBn } = useLang()
+const { ask } = useConfirm()
 
 const pad = n => String(n).padStart(2, '0')
 const now = new Date()
@@ -123,7 +124,7 @@ const open = (id) => {
 const close = () => { router.push({ query: {} }); load() }
 
 const generateAll = async () => {
-  if (!confirm(t('Create {month} invoices for every {group} with a monthly fee?', { month: monthLabel.value, group: terms.value.group.toLowerCase() }))) return
+  if (!await ask(t('Create {month} invoices for every {group} with a monthly fee?', { month: monthLabel.value, group: terms.value.group.toLowerCase() }), { title: 'Create invoices?', confirmLabel: 'Create invoices' })) return
   generating.value = true
   try {
     const res = await api.post('/fees/monthly/generate', { month: month.value, due_date: dueDate.value })

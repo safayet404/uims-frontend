@@ -292,6 +292,7 @@ useUiStore().setPageTitle('Institutions')
 const api = useApi()
 const toast = useToast()
 const { t, isBn } = useLang()
+const { ask } = useConfirm()
 const formatDate = value => new Date(value.replace(' ', 'T')).toLocaleDateString(isBn.value ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const filterField = 'px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900'
 const field = 'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-gray-900 disabled:bg-gray-50 disabled:text-gray-500'
@@ -396,7 +397,7 @@ const save = async () => {
 
 const toggleStatus = async (i) => {
   const suspend = i.status === 'active'
-  if (suspend && !confirm(t('Suspend {name}? Nobody there can sign in until it is activated again.', { name: i.name }))) return
+  if (suspend && !await ask(t('Suspend {name}? Nobody there can sign in until it is activated again.', { name: i.name }), { title: 'Suspend institution?', confirmLabel: 'Suspend', danger: true })) return
   const res = await api.put(`/platform/institutions/${i.id}`, { status: suspend ? 'suspended' : 'active' })
   toast.add({ title: t(res.message), color: 'success' })
   load()
@@ -428,7 +429,7 @@ const recordPayment = async () => {
   }
 }
 const removePayment = async (p) => {
-  if (!confirm(t('Remove this payment? The paid date goes back.'))) return
+  if (!await ask(t('Remove this payment? The paid date goes back.'), { title: 'Remove payment?', confirmLabel: 'Remove', danger: true })) return
   const res = await api.delete(`/platform/institutions/${billing.value.institution.id}/payments/${p.id}`)
   await openPayments(res.institution)
   load()
@@ -441,7 +442,7 @@ const openDetails = async (i) => {
   details.value = (await api.get(`/platform/institutions/${i.id}`)).data
 }
 const resetPassword = async (admin) => {
-  if (!confirm(t('Give {name} a new temporary password? Their current password stops working.', { name: admin.name }))) return
+  if (!await ask(t('Give {name} a new temporary password? Their current password stops working.', { name: admin.name }), { title: 'Reset password?', confirmLabel: 'Reset password', danger: true })) return
   const res = await api.post(`/platform/institutions/${details.value.id}/admin-password`, { user_id: admin.id })
   credentialsTitle.value = 'New temporary password'
   credentials.value = { name: admin.name, ...res.credentials }

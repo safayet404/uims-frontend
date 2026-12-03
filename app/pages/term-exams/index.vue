@@ -75,6 +75,7 @@ const router = useRouter()
 const { can } = usePermission()
 const { isCoaching } = useInstitution()
 const { t, isBn } = useLang()
+const { ask } = useConfirm()
 const canManage = computed(() => can('classes.manage'))
 const title = computed(() => isCoaching.value ? 'Tests & Results' : 'Exams & Results')
 useUiStore().setPageTitle(title.value)
@@ -111,7 +112,7 @@ const onSaved = (exam) => {
 }
 
 const remove = async (e) => {
-  if (!confirm(t('Delete {name}? Any marks entered for it are deleted too.', { name: e.name }))) return
+  if (!await ask(t('Delete {name}? Any marks entered for it are deleted too.', { name: e.name }), { title: 'Delete exam?', confirmLabel: 'Delete', danger: true })) return
   try {
     const res = await api.delete(`/term-exams/${e.id}`)
     toast.add({ title: res.message, color: 'success' })
