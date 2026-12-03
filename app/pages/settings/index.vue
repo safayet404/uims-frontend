@@ -32,7 +32,7 @@
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
                         <h3 class="text-base font-semibold text-gray-900">{{ $t('General Settings') }}</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Basic university information') }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ isUniversity ? $t('Basic university information') : $t('Basic institution information') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <!-- Logo: on the sign-in page, the sidebar and every PDF -->
@@ -63,11 +63,11 @@
                     class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
                         <h3 class="text-base font-semibold text-gray-900">{{ $t('Academic Settings') }}</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $t('Semester, grading and registration policies') }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ isUniversity ? $t('Semester, grading and registration policies') : $t('Academic year, attendance and results') }}</p>
                     </div>
                     <div class="p-6 space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <template v-for="(val, key) in allSettings.academic" :key="key">
+                            <template v-for="(val, key) in shown(allSettings.academic)" :key="key">
                                 <div v-if="val.type === 'boolean'"
                                     class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                                     <div>
@@ -143,7 +143,7 @@
                         <p class="text-xs text-gray-500 mt-0.5">{{ $t('Control what notifications are sent') }}</p>
                     </div>
                     <div class="p-6 space-y-3">
-                        <template v-for="(val, key) in allSettings.notifications" :key="key">
+                        <template v-for="(val, key) in shown(allSettings.notifications)" :key="key">
                             <div v-if="val.type === 'boolean'"
                                 class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                                 <div>
@@ -249,7 +249,12 @@ ui.setPageTitle('Settings')
 
 // The institution's logo (also in the sign-in config and the signed-in user)
 const auth = useAuthStore()
-const { config: appConfig } = useInstitution()
+const { config: appConfig, isUniversity } = useInstitution()
+
+// Semesters, credit load, the 4.0 grading scale and course registration are
+// university settings; schools and coaching centres grade by class (GPA 5)
+const UNIVERSITY_ONLY = ['current_semester', 'max_credit_load', 'passing_grade_point', 'grading_scale', 'registration_open', 'notify_enrollment']
+const shown = (group) => Object.fromEntries(Object.entries(group || {}).filter(([key]) => isUniversity.value || !UNIVERSITY_ONLY.includes(key)))
 const logoUrl = computed(() => appConfig.value.institution?.logo_url || null)
 const setLogo = (url) => {
     appConfig.value = { ...appConfig.value, institution: { ...appConfig.value.institution, logo_url: url } }
@@ -296,7 +301,10 @@ const colorPresets = [
     { label: 'Teal', value: '#0d9488' },
 ]
 
-const getLabel = (group, key) => allSettings.value[group]?.[key]?.label || key
+const getLabel = (group, key) => {
+    const label = allSettings.value[group]?.[key]?.label || key
+    return t(!isUniversity.value && label === 'University Name' ? 'Institution Name' : label)
+}
 
 const fetchSettings = async () => {
     loading.value = true

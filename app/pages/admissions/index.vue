@@ -44,12 +44,17 @@
                     <option value="rejected">{{ $t('Rejected') }}</option>
                     <option value="enrolled">{{ $t('Enrolled') }}</option>
                 </select>
-                <select v-model="filters.department_id" @change="fetchAdmissions"
+                <select v-if="!isUniversity" v-model="filters.class_level_id" @change="fetchAdmissions"
+                    class="w-44 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                    <option value="">{{ $t('All classes') }}</option>
+                    <option v-for="c in classLevels" :key="c.id" :value="c.id">{{ $t(c.name) }}</option>
+                </select>
+                <select v-else v-model="filters.department_id" @change="fetchAdmissions"
                     class="w-44 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
                     <option value="">{{ $t('All Departments') }}</option>
                     <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }} — {{ d.name }}</option>
                 </select>
-                <button v-if="filters.search || filters.status || filters.department_id" @click="clearFilters"
+                <button v-if="filters.search || filters.status || filters.department_id || filters.class_level_id" @click="clearFilters"
                     class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">{{ $t('Clear') }}</button>
             </div>
         </div>
@@ -70,6 +75,7 @@
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">
                             {{ $t('App No.') }}</th>
+                        <template v-if="isUniversity">
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">
                             {{ $t('Department') }}</th>
@@ -82,6 +88,12 @@
                         <th
                             class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">
                             {{ $t('Semester') }}</th>
+                        </template>
+                        <template v-else>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">{{ $t('Class') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">{{ $t('Guardian phone') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">{{ $t('Applied on') }}</th>
+                        </template>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{{ $t('Status') }}</th>
                         <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">{{ $t('Actions') }}</th>
                     </tr>
@@ -94,13 +106,22 @@
                                     {{ a.full_name }}
                                     <span v-if="a.source === 'online'" class="ml-1 rounded-full bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">{{ $t('Online') }}</span>
                                 </p>
-                                <p v-if="a.class_level" class="text-xs text-gray-500">{{ $t(a.class_level.name) }}</p>
-                                <p class="text-xs text-gray-400">{{ a.email }}</p>
+                                <p v-if="a.class_level && isUniversity" class="text-xs text-gray-500">{{ $t(a.class_level.name) }}</p>
+                                <p class="text-xs text-gray-400">{{ a.email || a.father_name }}</p>
                             </div>
                         </td>
                         <td class="px-4 py-3 hidden sm:table-cell">
                             <span class="text-xs font-mono text-indigo-700">{{ a.application_number }}</span>
                         </td>
+                        <template v-if="!isUniversity">
+                        <td class="px-4 py-3 hidden md:table-cell">
+                            <p class="text-xs font-medium text-gray-900">{{ a.class_level ? $t(a.class_level.name) : '—' }}</p>
+                            <p v-if="a.hsc_group" class="text-xs text-gray-400">{{ $t(a.hsc_group) }}</p>
+                        </td>
+                        <td class="px-4 py-3 hidden md:table-cell"><span class="text-xs font-mono text-gray-700">{{ a.guardian_phone || '—' }}</span></td>
+                        <td class="px-4 py-3 hidden lg:table-cell"><span class="text-xs text-gray-500">{{ a.created_at?.slice(0, 10) }}</span></td>
+                        </template>
+                        <template v-else>
                         <td class="px-4 py-3 hidden md:table-cell">
                             <p class="text-xs font-medium text-gray-900">{{ a.department?.code }}</p>
                             <p class="text-xs text-gray-400">{{ a.hsc_group }}</p>
@@ -114,6 +135,7 @@
                         <td class="px-4 py-3 hidden lg:table-cell">
                             <span class="text-xs text-gray-500">{{ a.semester }}</span>
                         </td>
+                        </template>
                         <td class="px-4 py-3">
                             <span
                                 :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full', statusColor(a.status)]">
@@ -197,7 +219,7 @@
                     </div>
                     <div class="p-6 space-y-5">
                         <!-- Academic scores -->
-                        <div class="grid grid-cols-3 gap-3">
+                        <div v-if="isUniversity" class="grid grid-cols-3 gap-3">
                             <div class="bg-blue-50 rounded-xl p-3 text-center">
                                 <p :class="['text-2xl font-bold', gpaColor(viewingApp.ssc_gpa)]">{{ viewingApp.ssc_gpa
                                 }}</p>
@@ -335,7 +357,7 @@
                                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Email *') }}</label>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ isUniversity ? $t('Email *') : $t('Email') }}</label>
                                     <input v-model="form.email" type="text" inputmode="email"
                                         autocomplete="new-password"
                                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
@@ -366,7 +388,7 @@
                         </div>
 
                         <!-- Academic -->
-                        <div>
+                        <div v-if="isUniversity">
                             <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">{{ $t('Academic Background') }}</h4>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -419,8 +441,37 @@
                             </div>
                         </div>
 
-                        <!-- Application -->
-                        <div>
+                        <!-- Application: schools and coaching centres take a class, not a department -->
+                        <div v-if="!isUniversity">
+                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">{{ $t('Application Details') }}</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Class *') }}</label>
+                                    <select v-model="form.class_level_id"
+                                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
+                                        <option value="">{{ $t('Select') }}</option>
+                                        <option v-for="c in classLevels" :key="c.id" :value="c.id">{{ $t(c.name) }}</option>
+                                    </select>
+                                    <p v-if="errors.class_level_id" class="text-red-500 text-xs mt-1">{{ $t(errors.class_level_id) }}</p>
+                                </div>
+                                <div v-if="classLevels.find(c => c.id === form.class_level_id)?.has_streams">
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Group') }}</label>
+                                    <select v-model="form.hsc_group"
+                                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
+                                        <option value="">{{ $t('Select') }}</option>
+                                        <option value="Science">{{ $t('Science') }}</option>
+                                        <option value="Commerce">{{ $t('Commerce') }}</option>
+                                        <option value="Arts">{{ $t('Arts') }}</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Year') }}</label>
+                                    <input v-model="form.academic_year" autocomplete="new-password"
+                                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else>
                             <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">{{ $t('Application Details') }}</h4>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -565,8 +616,9 @@ const acceptRemarks = ref('')
 const rejectReason = ref('')
 const errors = ref({})
 
-const filters = reactive({ search: '', status: '', department_id: '', page: 1 })
-const form = reactive({ first_name: '', last_name: '', email: '', phone: '', gender: '', date_of_birth: '', ssc_gpa: '', hsc_gpa: '', hsc_group: '', hsc_year: '', father_name: '', guardian_phone: '', guardian_email: '', department_id: '', program_id: '', semester: 'Spring 2025', academic_year: '2024-2025' })
+const filters = reactive({ search: '', status: '', department_id: '', class_level_id: '', page: 1 })
+const classLevels = ref([])
+const form = reactive({ first_name: '', last_name: '', email: '', phone: '', gender: '', date_of_birth: '', ssc_gpa: '', hsc_gpa: '', hsc_group: '', hsc_year: '', father_name: '', guardian_phone: '', guardian_email: '', department_id: '', program_id: '', class_level_id: '', semester: 'Spring 2025', academic_year: '2024-2025' })
 
 const pipeline = [
     { key: 'total', label: 'Total', color: 'text-gray-900' },
@@ -587,9 +639,11 @@ const viewFields = computed(() => !viewingApp.value ? [] : [
     { label: 'DOB', value: viewingApp.value.date_of_birth },
     { label: 'Class', value: viewingApp.value.class_level?.name },
     { label: 'Guardian phone', value: viewingApp.value.guardian_phone },
-    { label: 'Department', value: viewingApp.value.department?.name },
-    { label: 'Program', value: viewingApp.value.program?.code },
-    { label: 'Semester', value: viewingApp.value.semester },
+    ...(isUniversity.value ? [
+        { label: 'Department', value: viewingApp.value.department?.name },
+        { label: 'Program', value: viewingApp.value.program?.code },
+        { label: 'Semester', value: viewingApp.value.semester },
+    ] : [{ label: 'Year', value: viewingApp.value.academic_year }]),
     { label: 'Nationality', value: viewingApp.value.nationality },
     { label: 'Blood Group', value: viewingApp.value.blood_group },
     { label: 'Religion', value: viewingApp.value.religion },
@@ -610,33 +664,40 @@ const filterByStatus = (key) => {
 const fetchAdmissions = async () => {
     loading.value = true
     try {
-        const res = await api.get('/admissions', { search: filters.search || undefined, status: filters.status || undefined, department_id: filters.department_id || undefined, page: filters.page })
+        const res = await api.get('/admissions', { search: filters.search || undefined, status: filters.status || undefined, department_id: filters.department_id || undefined, class_level_id: filters.class_level_id || undefined, page: filters.page })
         admissions.value = res.data || []
         pagination.value = res.pagination || { total: 0, current_page: 1, last_page: 1 }
     } finally { loading.value = false }
 }
 
 const fetchStats = async () => { try { const r = await api.get('/admissions/stats'); stats.value = r.data || {} } catch { } }
-const fetchDepartments = async () => { try { const r = await api.get('/departments', { all: true }); departments.value = r.data || [] } catch { } }
+const fetchDepartments = async () => {
+    // Schools and coaching centres: applicants choose a class
+    if (!isUniversity.value) {
+        try { const r = await api.get('/class-levels'); classLevels.value = r.data || [] } catch { }
+        return
+    }
+    try { const r = await api.get('/departments', { all: true }); departments.value = r.data || [] } catch { }
+}
 const fetchPrograms = async () => { try { const r = await api.get('/programs', { all: true }); programs.value = r.data || [] } catch { } }
 
 const changePage = (p) => { filters.page = p; fetchAdmissions() }
-const clearFilters = () => { Object.assign(filters, { search: '', status: '', department_id: '', page: 1 }); fetchAdmissions() }
+const clearFilters = () => { Object.assign(filters, { search: '', status: '', department_id: '', class_level_id: '', page: 1 }); fetchAdmissions() }
 
 const openCreate = () => {
     errors.value = {}
-    Object.assign(form, { first_name: '', last_name: '', email: '', phone: '', gender: '', date_of_birth: '', ssc_gpa: '', hsc_gpa: '', hsc_group: '', hsc_year: '', father_name: '', guardian_phone: '', guardian_email: '', department_id: '', program_id: '', semester: 'Spring 2025', academic_year: '2024-2025' })
+    Object.assign(form, { first_name: '', last_name: '', email: '', phone: '', gender: '', date_of_birth: '', ssc_gpa: '', hsc_gpa: '', hsc_group: '', hsc_year: '', father_name: '', guardian_phone: '', guardian_email: '', department_id: '', program_id: '', class_level_id: '', semester: isUniversity.value ? 'Spring 2025' : '', academic_year: isUniversity.value ? '2024-2025' : String(new Date().getFullYear()) })
     showModal.value = true
 }
 
 const handleSubmit = async () => {
     errors.value = {}
     if (!form.first_name) { errors.value.first_name = 'Required'; return }
-    if (!form.email) { errors.value.email = 'Required'; return }
-    // Departments and programs only exist at universities
+    // Departments and programs only exist at universities; schools and coaching centres take a class
     if (isUniversity.value) {
+        if (!form.email) { errors.value.email = 'Required'; return }
         if (!form.department_id) { errors.value.department_id = 'Required'; return }
-    }
+    } else if (!form.class_level_id) { errors.value.class_level_id = 'Required'; return }
     saving.value = true
     try {
         await api.post('/admissions', form)

@@ -6,15 +6,15 @@
                 <p class="text-sm text-gray-500 mt-0.5">{{ $t('Manage books, members and borrowing') }}</p>
             </div>
             <div class="flex gap-2">
-                <button v-if="activeTab === 'books'" @click="openAddBook"
+                <button v-if="activeTab === 'books' && can('library.create')" @click="openAddBook"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
                     <UIcon name="i-heroicons-plus" class="w-4 h-4" /> {{ $t('Add Book') }}
                 </button>
-                <button v-if="activeTab === 'issues'" @click="showIssueModal = true"
+                <button v-if="activeTab === 'issues' && can('library.issue')" @click="showIssueModal = true"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
                     <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" /> {{ $t('Issue Book') }}
                 </button>
-                <button v-if="activeTab === 'members'" @click="showMemberModal = true"
+                <button v-if="activeTab === 'members' && can('library.create')" @click="showMemberModal = true"
                     class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
                     <UIcon name="i-heroicons-user-plus" class="w-4 h-4" /> {{ $t('Add Member') }}
                 </button>
@@ -45,7 +45,7 @@
 
         <!-- Tabs -->
         <div class="flex gap-1 bg-gray-100 rounded-xl p-1 w-fit">
-            <button v-for="tab in tabs" :key="tab.key" @click="activeTab = tab.key"
+            <button v-for="tab in visibleTabs" :key="tab.key" @click="activeTab = tab.key"
                 :class="['px-4 py-2 text-sm font-medium rounded-lg transition-colors', activeTab === tab.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700']">
                 {{ $t(tab.label) }}
             </button>
@@ -72,7 +72,7 @@
                     <option value="magazine">{{ $t('Magazine') }}</option>
                     <option value="other">{{ $t('Other') }}</option>
                 </select>
-                <select v-model="bookFilters.department_id" @change="fetchBooks"
+                <select v-if="isUniversity" v-model="bookFilters.department_id" @change="fetchBooks"
                     class="w-40 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
                     <option value="">{{ $t('All Departments') }}</option>
                     <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.code }}</option>
@@ -130,11 +130,11 @@
                                         b.available_copies }}</span></td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button @click="openEditBook(b)"
+                                    <button v-if="can('library.edit')" @click="openEditBook(b)"
                                         class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg">
                                         <UIcon name="i-heroicons-pencil-square" class="w-4 h-4" />
                                     </button>
-                                    <button @click="deleteBook(b)"
+                                    <button v-if="can('library.delete')" @click="deleteBook(b)"
                                         class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
                                         <UIcon name="i-heroicons-trash" class="w-4 h-4" />
                                     </button>
@@ -241,7 +241,7 @@
                             <td class="px-4 py-3"><span
                                     :class="['inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize', issueStatusColor(issue.status)]">{{ $t(issue.status || '') }}</span></td>
                             <td class="px-4 py-3 text-right">
-                                <button v-if="issue.status !== 'returned'" @click="openReturn(issue)"
+                                <button v-if="issue.status !== 'returned' && can('library.return')" @click="openReturn(issue)"
                                     class="px-2 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">{{ $t('Return') }}</button>
                             </td>
                         </tr>
@@ -521,7 +521,7 @@
                                 <input v-model="bookForm.publish_year" autocomplete="new-password" placeholder="2023"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900" />
                             </div>
-                            <div>
+                            <div v-if="isUniversity">
                                 <label class="block text-xs font-medium text-gray-600 mb-1">{{ $t('Department') }}</label>
                                 <select v-model="bookForm.department_id"
                                     class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-900">
@@ -626,8 +626,12 @@ import { useUiStore } from '~/stores/ui'
 const { t } = useLang()
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 const ui = useUiStore(); const api = useApi(); const toast = useToast()
+const { isUniversity } = useInstitution()
 ui.setPageTitle('Library')
 const tabs = [{ key: 'books', label: 'Books Catalog' }, { key: 'issues', label: 'Issues & Returns' }, { key: 'members', label: 'Members' }]
+// Readers (students, teachers) see the catalogue; the librarian's tools need their permissions
+const { can } = usePermission()
+const visibleTabs = computed(() => tabs.filter(tab => tab.key === 'books' || can('library.issue') || can('library.return')))
 const activeTab = ref('books')
 const books = ref([]); const issues = ref([]); const members = ref([]); const departments = ref([]); const stats = ref({})
 const loadingBooks = ref(false); const loadingIssues = ref(false); const loadingMembers = ref(false)
@@ -665,7 +669,7 @@ const fetchIssues = async () => {
 }
 const fetchMembers = async () => { loadingMembers.value = true; try { const res = await api.get('/library/members'); members.value = res.data || [] } finally { loadingMembers.value = false } }
 const fetchStats = async () => { try { const r = await api.get('/library/stats'); stats.value = r.data || {} } catch { } }
-const fetchDepartments = async () => { try { const r = await api.get('/departments', { all: true }); departments.value = r.data || [] } catch { } }
+const fetchDepartments = async () => { if (!isUniversity.value) return; try { const r = await api.get('/departments', { all: true }); departments.value = r.data || [] } catch { } }
 const changeBookPage = (p) => { bookFilters.page = p; fetchBooks() }
 const changeIssuePage = (p) => { issueFilters.page = p; fetchIssues() }
 let memberTimer = null

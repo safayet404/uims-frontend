@@ -100,7 +100,7 @@ dayjs.extend(relativeTime)
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
 const auth = useAuthStore()
-const { isUniversity } = useInstitution()
+const { isUniversity, isCoaching } = useInstitution()
 const ui = useUiStore()
 const api = useApi()
 const { t, isBn } = useLang()
@@ -132,18 +132,20 @@ const greeting = computed(() => t(`Good ${timeOfDay.value}, {name}`, { name: fir
 const stats = computed(() => [
   { label: 'Total Users', value: dashStats.value.total_users || 0, icon: 'i-heroicons-users', color: 'text-indigo-600', bg: 'bg-indigo-50' },
   { label: 'Students', value: dashStats.value.total_students || 0, icon: 'i-heroicons-user-group', color: 'text-blue-600', bg: 'bg-blue-50' },
-  { label: 'Faculty', value: dashStats.value.total_faculty || 0, icon: 'i-heroicons-briefcase', color: 'text-green-600', bg: 'bg-green-50' },
+  { label: isUniversity.value ? 'Faculty' : 'Teachers', value: dashStats.value.total_faculty || 0, icon: 'i-heroicons-briefcase', color: 'text-green-600', bg: 'bg-green-50' },
   { label: 'Today Activity', value: dashStats.value.today_activity || 0, icon: 'i-heroicons-bolt', color: 'text-amber-600', bg: 'bg-amber-50' },
 ])
 
-const quickActions = [
+// Schools and coaching centres take attendance and enter marks in a section or batch
+const groupsPage = computed(() => (isCoaching.value ? '/batches' : '/classes'))
+const quickActions = computed(() => [
   { label: 'Add Student', to: '/students', icon: 'i-heroicons-user-plus', color: 'text-blue-600', bg: 'bg-blue-50' },
-  { label: 'Mark Attendance', to: '/attendance', icon: 'i-heroicons-check-circle', color: 'text-green-600', bg: 'bg-green-50' },
-  { label: 'Enter Grades', to: '/grades', icon: 'i-heroicons-pencil-square', color: 'text-purple-600', bg: 'bg-purple-50' },
-  { label: 'Collect Fee', to: '/fees', icon: 'i-heroicons-banknotes', color: 'text-amber-600', bg: 'bg-amber-50' },
+  { label: 'Mark Attendance', to: isUniversity.value ? '/attendance' : groupsPage.value, icon: 'i-heroicons-check-circle', color: 'text-green-600', bg: 'bg-green-50' },
+  { label: isUniversity.value ? 'Enter Grades' : 'Enter Marks', to: isUniversity.value ? '/grades' : '/term-exams', icon: 'i-heroicons-pencil-square', color: 'text-purple-600', bg: 'bg-purple-50' },
+  { label: 'Collect Fee', to: isUniversity.value ? '/fees' : '/monthly-fees', icon: 'i-heroicons-banknotes', color: 'text-amber-600', bg: 'bg-amber-50' },
   { label: 'Issue Book', to: '/library', icon: 'i-heroicons-book-open', color: 'text-rose-600', bg: 'bg-rose-50' },
   { label: 'View Reports', to: '/reports', icon: 'i-heroicons-chart-pie', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-]
+])
 
 // Load each panel independently: roles without users.read or activity-logs.read
 // get a 403 for that panel only, not for the whole dashboard
